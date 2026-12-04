@@ -1694,6 +1694,7 @@ async function fbSignOut() {
   fbUser = null;
   setSyncBadge('local', 'Signed out · local only');
   renderFbAuthStatus();
+  applyIdentityToSettings();
 }
 
 let fbLastError = null;
@@ -1717,6 +1718,8 @@ async function initFirebase() {
       setSyncBadge('error', 'Sign in to sync');
       return false;
     }
+
+    applyLinkedProfile();
 
     fbDb = window.firebase.database();
     fbRef = 'goal-tracker/shared';
@@ -2624,6 +2627,28 @@ const ME_KEY = 'gt5-me';
 const ME_LABELS = { daniel: 'Daniel', chardae: 'Chardae' };
 function getMe() { return localStorage.getItem(ME_KEY); }
 function setMe(v) { localStorage.setItem(ME_KEY, v); }
+
+// Which Google account opens which profile. Signing in with one of these
+// sets "Who's using this device?" automatically and keeps it there, so each
+// person lands on their own goals. Use the same two emails as in
+// database.rules.json, written in lowercase.
+const ACCOUNT_PROFILES = {
+  'dan_google_email@gmail.com': 'daniel',
+  'chardae_google_email@gmail.com': 'chardae',
+};
+function linkedProfile() {
+  const email = (typeof fbUser !== 'undefined' && fbUser && fbUser.email || '').toLowerCase();
+  return ACCOUNT_PROFILES[email] || null;
+}
+// Returns true if the device's profile changed.
+function applyLinkedProfile() {
+  const prof = linkedProfile();
+  if (!prof || getMe() === prof) return false;
+  setMe(prof);
+  const modal = document.getElementById('me-modal');
+  if (modal) modal.classList.remove('open');
+  return true;
+}
 function todayISO(d) {
   d = d || new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -3105,7 +3130,10 @@ function showIdentityModal() {
 function applyIdentityToSettings() {
   const me = getMe();
   const el = document.getElementById('me-current');
-  if (el) el.textContent = me ? ME_LABELS[me] : 'not set';
+  const linked = linkedProfile();
+  if (el) el.textContent = me ? ME_LABELS[me] + (linked === me ? ' (linked to your Google account)' : '') : 'not set';
+  const sw = document.getElementById('me-switch');
+  if (sw) sw.style.display = linked ? 'none' : '';
 }
 
 // ─── WEDDING OWNERS ──────────────────────────────────────
@@ -4277,7 +4305,7 @@ document.addEventListener('click', function(e) {
   // Today: identity pick
   const idBtn = e.target.closest('[data-me]');
   if (idBtn) {
-    setMe(idBtn.dataset.me);
+    setMe(linkedProfile() || idBtn.dataset.me);
     document.getElementById('me-modal').classList.remove('open');
     applyIdentityToSettings();
     rollTodayForward().then(() => render());
@@ -4286,6 +4314,7 @@ document.addEventListener('click', function(e) {
 
   // Today: switch identity from settings
   if (e.target.id === 'me-switch') {
+    if (linkedProfile()) return; // profile follows the Google account
     document.getElementById('settings-modal').classList.remove('open');
     showIdentityModal();
     return;
@@ -4455,6 +4484,8 @@ document.addEventListener('click', function(e) {
       return initFirebase().then(ok => {
         if (ok) setFbStatus('ok','Signed in. Synced across devices.');
         else setFbStatus('err','Could not sync: ' + (fbLastError || 'unknown'));
+        applyIdentityToSettings();
+        if (getMe()) return rollTodayForward().then(() => render());
       });
     }).catch(err => {
       const code = (err && err.code) || '';

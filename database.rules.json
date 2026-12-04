@@ -3,8 +3,8 @@
     ".read": false,
     ".write": false,
     "goal-tracker": {
-      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'DAN_GOOGLE_EMAIL@gmail.com' || auth.token.email == 'CHARDAE_GOOGLE_EMAIL@gmail.com')",
-      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'DAN_GOOGLE_EMAIL@gmail.com' || auth.token.email == 'CHARDAE_GOOGLE_EMAIL@gmail.com')"
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dan_google_email@gmail.com' || auth.token.email == 'chardae_google_email@gmail.com')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dan_google_email@gmail.com' || auth.token.email == 'chardae_google_email@gmail.com')"
     }
   }
 }
