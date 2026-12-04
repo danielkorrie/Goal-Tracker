@@ -1213,6 +1213,14 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
         <button class="mno" id="fb-test">🧪 Test Sync</button>
       </div>
 
+      <label style="margin-top:0.8rem;">Sync Account</label>
+      <div id="fb-auth-status" class="status-row warn">Not signed in. Sign in with Google to sync.</div>
+      <p class="mhint">Only the two Google accounts allowed in your Firebase rules can read or change your goals.</p>
+      <div class="mbtns">
+        <button class="myes" id="fb-signin">Sign in with Google</button>
+        <button class="mno" id="fb-signout">Sign out</button>
+      </div>
+
       <label style="margin-top:1rem;">Backup &amp; Restore</label>
       <p class="mhint">Export keeps your data safe even without sync.</p>
       <div class="mbtns">
@@ -1240,8 +1248,10 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
         <li>Click <strong>Add project</strong>. Name it "Goal Tracker". Skip Google Analytics.</li>
         <li>Once it's ready, click the <strong>&lt;/&gt; web icon</strong> on the project page. Give it a nickname, click Register.</li>
         <li>Copy the <strong>firebaseConfig</strong> object that shows up. Paste the whole <code>{...}</code> block into the box on the previous screen.</li>
-        <li>In the left sidebar, click <strong>Build → Realtime Database</strong>. Click <strong>Create Database</strong>. Pick "Start in test mode" (you can lock it later). Click Enable.</li>
-        <li>Come back here, paste the config, hit Connect Sync. Repeat on Chardae's phone with the same config. Done!</li>
+        <li>In the left sidebar, click <strong>Build → Realtime Database</strong>. Click <strong>Create Database</strong>. Pick "Start in locked mode". Click Enable.</li>
+        <li>Click <strong>Build → Authentication → Get started</strong>, choose <strong>Google</strong>, switch it on and Save. Under <strong>Settings → Authorized domains</strong>, add the domain this app runs on.</li>
+        <li>On the Realtime Database <strong>Rules</strong> tab, paste the rules from <code>database.rules.json</code> with your two Google emails filled in, then Publish.</li>
+        <li>Come back here, paste the config, hit Connect Sync, then Sign in with Google. Repeat on Chardae's phone with the same config and her Google account. Done!</li>
       </ol>
       <p style="margin-top:0.5rem;">Need the <code>databaseURL</code>? It's on the Realtime Database page, looks like <code>https://your-project-default-rtdb.firebaseio.com</code>. Add it to the config you pasted.</p>
     </div>
@@ -1612,13 +1622,78 @@ function loadFirebaseSdk() {
     s1.onload = () => {
       const s2 = document.createElement('script');
       s2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
-      s2.onload = () => resolve();
+      s2.onload = () => {
+        const s3 = document.createElement('script');
+        s3.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js';
+        s3.onload = () => resolve();
+        s3.onerror = reject;
+        document.head.appendChild(s3);
+      };
       s2.onerror = reject;
       document.head.appendChild(s2);
     };
     s1.onerror = reject;
     document.head.appendChild(s1);
   });
+}
+
+// ─── SIGN-IN (Firebase Auth, Google) ─────────────────────
+// The database rules only let the two allowed Google accounts read or
+// write, so we sign in before touching the database. Local goals keep
+// working the whole time; sync just waits until someone is signed in.
+let fbUser = null;
+const NOT_ALLOWED_MSG = 'This Google account isn\'t allowed to sync. Sign out and sign in with the account listed in your Firebase rules.';
+
+function waitForAuthUser() {
+  return new Promise(resolve => {
+    const unsub = window.firebase.auth().onAuthStateChanged(u => { unsub(); resolve(u); });
+  });
+}
+
+function renderFbAuthStatus() {
+  const el = document.getElementById('fb-auth-status');
+  if (!el) return;
+  if (fbUser) {
+    el.className = 'status-row ok';
+    el.textContent = 'Signed in as ' + (fbUser.email || fbUser.displayName || 'Google account') + '.';
+  } else {
+    el.className = 'status-row warn';
+    el.textContent = loadFbConfig()
+      ? 'Not signed in. Sign in with Google to sync.'
+      : 'Connect Sync first, then sign in with Google.';
+  }
+}
+
+async function fbSignIn() {
+  await loadFirebaseSdk();
+  const cfg = loadFbConfig();
+  if (!cfg) throw new Error('Paste your Firebase config and tap Connect Sync first.');
+  if (!fbApp) fbApp = window.firebase.initializeApp(cfg);
+  const auth = window.firebase.auth();
+  const provider = new window.firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (e) {
+    const code = (e && e.code) || '';
+    // Some browsers (and home-screen apps) block popups. Fall back to a
+    // full-page redirect; initFirebase() picks up the result on return.
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await auth.signInWithRedirect(provider);
+      return false;
+    }
+    throw e;
+  }
+  return true;
+}
+
+async function fbSignOut() {
+  try { if (fbUnsub) fbUnsub(); } catch(_) {}
+  fbUnsub = null; fbDb = null; fbRef = null;
+  if (window.firebase && fbApp) await window.firebase.auth().signOut();
+  fbUser = null;
+  setSyncBadge('local', 'Signed out · local only');
+  renderFbAuthStatus();
 }
 
 let fbLastError = null;
@@ -1630,6 +1705,19 @@ async function initFirebase() {
   try {
     await loadFirebaseSdk();
     if (!fbApp) fbApp = window.firebase.initializeApp(cfg);
+
+    // Sign-in comes first. Finish a redirect sign-in if one is pending,
+    // then use the saved session (Firebase keeps it on the device).
+    const auth = window.firebase.auth();
+    try { await auth.getRedirectResult(); } catch (e) { console.warn('Redirect sign-in failed', e); }
+    fbUser = auth.currentUser || await waitForAuthUser();
+    renderFbAuthStatus();
+    if (!fbUser) {
+      fbLastError = 'Not signed in. Tap Sign in with Google (in Settings) to sync.';
+      setSyncBadge('error', 'Sign in to sync');
+      return false;
+    }
+
     fbDb = window.firebase.database();
     fbRef = 'goal-tracker/shared';
 
@@ -1685,10 +1773,12 @@ async function initFirebase() {
     return true;
   } catch (e) {
     console.error('Firebase init failed', e);
+    // Don't leave a half-open connection that every save would retry against.
+    fbDb = null; fbRef = null;
     setSyncBadge('error', 'Sync failed');
     const msg = (e && e.message) || String(e);
     if (/PERMISSION_DENIED/i.test(msg)) {
-      fbLastError = 'PERMISSION_DENIED. Firebase rules block reads. Go to Firebase Console → Realtime Database → Rules, set: { "rules": { ".read": true, ".write": true } } then Publish.';
+      fbLastError = NOT_ALLOWED_MSG;
     } else if (/(does not exist|not found|404)/i.test(msg)) {
       fbLastError = 'Database not found. Your databaseURL is wrong, or the Realtime Database was deleted in Firebase Console. Recreate it and copy the exact URL.';
     } else if (/network/i.test(msg)) {
@@ -4279,8 +4369,10 @@ document.addEventListener('click', function(e) {
     const existingCfg = loadFbConfig();
     document.getElementById('fb-config-inp').value = existingCfg ? JSON.stringify(existingCfg, null, 2) : '';
     if (existingCfg && fbDb && fbRef) setFbStatus('ok','Connected & syncing live.');
+    else if (existingCfg && !fbUser) setFbStatus('warn','Config saved. Sign in with Google below to start syncing.');
     else if (existingCfg) setFbStatus('warn','Config saved but not actively syncing. Tap 🔄 Reconnect.');
     else setFbStatus('warn','Not connected. Data is local-only on this device.');
+    renderFbAuthStatus();
     applyIdentityToSettings();
     document.getElementById('settings-modal').classList.add('open');
     return;
@@ -4356,6 +4448,29 @@ document.addEventListener('click', function(e) {
     });
     return;
   }
+  if (e.target.id === 'fb-signin') {
+    setFbStatus('warn','Signing in...');
+    fbSignIn().then(done => {
+      if (!done) return; // redirecting to Google; we pick it up on return
+      return initFirebase().then(ok => {
+        if (ok) setFbStatus('ok','Signed in. Synced across devices.');
+        else setFbStatus('err','Could not sync: ' + (fbLastError || 'unknown'));
+      });
+    }).catch(err => {
+      const code = (err && err.code) || '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') setFbStatus('warn','Sign-in cancelled.');
+      else if (code === 'auth/unauthorized-domain') setFbStatus('err','This web address isn\'t allowed to sign in yet. In Firebase Console → Authentication → Settings → Authorized domains, add it.');
+      else if (code === 'auth/operation-not-allowed') setFbStatus('err','Google sign-in is off. In Firebase Console → Authentication → Sign-in method, turn on Google.');
+      else setFbStatus('err','Sign-in failed: ' + ((err && err.message) || err));
+      renderFbAuthStatus();
+    });
+    return;
+  }
+  if (e.target.id === 'fb-signout') {
+    fbSignOut().then(() => setFbStatus('warn','Signed out. Data is local-only on this device until you sign in.'))
+      .catch(err => setFbStatus('err','Sign-out failed: ' + ((err && err.message) || err)));
+    return;
+  }
   if (e.target.id === 'fb-disconnect') {
     disconnectFirebase();
     setFbStatus('warn','Disconnected. Data is local-only on this device.');
@@ -4392,7 +4507,7 @@ document.addEventListener('click', function(e) {
       } catch (err) {
         const msg = (err && err.message) || String(err);
         if (/PERMISSION_DENIED/i.test(msg)) {
-          setFbStatus('err','❌ PERMISSION_DENIED. Your Firebase rules block writes. Set rules to {".read": true, ".write": true} for now.');
+          setFbStatus('err','❌ ' + NOT_ALLOWED_MSG);
         } else {
           setFbStatus('err','❌ Test failed: ' + msg);
         }
@@ -5101,7 +5216,7 @@ async function init() {
   if (loadFbConfig()) {
     setSyncBadge('local','Connecting...');
     const ok = await initFirebase();
-    if (!ok) setSyncBadge('error','Sync failed · using local');
+    if (!ok) setSyncBadge('error', fbUser ? 'Sync failed · using local' : 'Sign in to sync');
   } else {
     setSyncBadge('local','Local only');
   }
