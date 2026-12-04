@@ -1692,6 +1692,7 @@ async function fbSignOut() {
   fbUnsub = null; fbDb = null; fbRef = null;
   if (window.firebase && fbApp) await window.firebase.auth().signOut();
   fbUser = null;
+  _linkedProfile = null;
   setSyncBadge('local', 'Signed out · local only');
   renderFbAuthStatus();
   applyIdentityToSettings();
@@ -1719,6 +1720,7 @@ async function initFirebase() {
       return false;
     }
 
+    await resolveLinkedProfile(fbUser);
     applyLinkedProfile();
 
     fbDb = window.firebase.database();
@@ -2630,16 +2632,25 @@ function setMe(v) { localStorage.setItem(ME_KEY, v); }
 
 // Which Google account opens which profile. Signing in with one of these
 // sets "Who's using this device?" automatically and keeps it there, so each
-// person lands on their own goals. Use the same two emails as in
-// database.rules.json, written in lowercase.
+// person lands on their own goals. The repo is public, so the emails are
+// stored only as SHA-256 hashes of the lowercase address, never in plain text.
 const ACCOUNT_PROFILES = {
-  'dan_google_email@gmail.com': 'daniel',
-  'chardae_google_email@gmail.com': 'chardae',
+  'e69306a595c5a75dd8f866561b2023cea6b321878bc76428304f03af199a8d06': 'daniel',
+  '6a871b09de34598926dbf5bc5e13648d2f4786cfbaec92be6bfc11dadadcda16': 'chardae',
 };
-function linkedProfile() {
-  const email = (typeof fbUser !== 'undefined' && fbUser && fbUser.email || '').toLowerCase();
-  return ACCOUNT_PROFILES[email] || null;
+let _linkedProfile = null; // set after sign-in by resolveLinkedProfile()
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
+async function resolveLinkedProfile(user) {
+  _linkedProfile = null;
+  const email = (user && user.email || '').toLowerCase();
+  if (!email) return null;
+  try { _linkedProfile = ACCOUNT_PROFILES[await sha256Hex(email)] || null; } catch (_) {}
+  return _linkedProfile;
+}
+function linkedProfile() { return _linkedProfile; }
 // Returns true if the device's profile changed.
 function applyLinkedProfile() {
   const prof = linkedProfile();
