@@ -1,0 +1,10 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "goal-tracker": {
+      ".read": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dan_google_email@gmail.com' || auth.token.email == 'chardae_google_email@gmail.com')",
+      ".write": "auth != null && auth.token.email_verified == true && (auth.token.email == 'dan_google_email@gmail.com' || auth.token.email == 'chardae_google_email@gmail.com')"
+    }
+  }
+}
