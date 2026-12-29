@@ -2000,6 +2000,39 @@ async function fbSignOut() {
   applyIdentityToSettings();
 }
 
+// Firebase drops empty lists, so a list whose last item was deleted on one
+// phone looks "missing" to the other. Remember what was last in the cloud:
+// if a list was there, is gone now, and this phone has not changed it since,
+// it was emptied on the other phone, so empty it here too.
+const CLOUD_SEEN_KEY = 'gt-cloud-seen';
+function cloudMark(v) {
+  const norm = x => {
+    if (Array.isArray(x)) return x.map(norm);
+    if (x && typeof x === 'object') { const o = {}; Object.keys(x).sort().forEach(k => { const n = norm(x[k]); if (n != null && !(typeof n === 'object' && !Object.keys(n).length)) o[k] = n; }); return o; }
+    return x;
+  };
+  const t = JSON.stringify(norm(v || [])); let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return t.length + '-' + h;
+}
+function clearEmptiedLists(cloud) {
+  const lists = {};
+  Object.entries(cloud).forEach(([k, v]) => { if (Array.isArray(v)) lists[k.replace(/_DOT_/g, '.')] = v; });
+  if (!Object.keys(lists).length) return false; // an empty cloud is never a reason to clear this phone
+  let seen = {}, changed = false;
+  try { seen = JSON.parse(localStorage.getItem(CLOUD_SEEN_KEY) || '{}') || {}; } catch (e) {}
+  const next = {};
+  Object.keys(seen).forEach(k => {
+    if (lists[k]) return;
+    if (wasJustWritten(k)) { next[k] = seen[k]; return; }
+    const mine = DATA[k];
+    if (Array.isArray(mine) && mine.length && cloudMark(mine) === seen[k]) { DATA[k] = []; lsSave(k); changed = true; }
+  });
+  Object.keys(lists).forEach(k => { next[k] = cloudMark(lists[k]); });
+  try { localStorage.setItem(CLOUD_SEEN_KEY, JSON.stringify(next)); } catch (e) {}
+  return changed;
+}
+
 let fbLastError = null;
 async function initFirebase() {
   fbLastError = null;
@@ -2041,6 +2074,8 @@ async function initFirebase() {
       }
     });
 
+    clearEmptiedLists(cloudData);
+
     // Push any local-only keys
     for (const k of Object.keys(DATA)) {
       if (!k.startsWith(STORAGE_PREFIX)) continue;
@@ -2071,6 +2106,7 @@ async function initFirebase() {
           }
         }
       });
+      if (clearEmptiedLists(cd)) changed = true;
       if (changed) render();
       setSyncBadge('cloud', 'Synced ' + new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
     });
