@@ -739,6 +739,9 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
 .mn-good{background:#6B7E5E1c;border-left:3px solid var(--c);border-radius:8px;padding:0.45rem 0.6rem;font-size:0.74rem;margin-bottom:0.5rem;}
 .mn-setup textarea{width:100%;min-height:90px;border-radius:8px;border:1px solid var(--border);padding:0.5rem;font-size:0.7rem;font-family:monospace;background:var(--card);color:var(--text);box-sizing:border-box;}
 .mn-setup .mn-goal-btns button{flex:1;}
+.mn-det summary{cursor:pointer;font-size:0.76rem;font-weight:700;color:var(--gold);padding:0.5rem 0 0.1rem;}
+.mn-row.tot{font-weight:800;}
+.mn-up{color:var(--c);}.mn-down{color:var(--d);}
 </style>
 </head>
 <body>
@@ -1140,19 +1143,39 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
 
     <div id="mn-alert"></div>
 
+    <!-- THIS MONTH -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>✅ This Month's Plan</span></div>
+      <div class="mn-sec-body" id="mn-plan"></div>
+    </div>
+
+    <!-- CHECK-IN -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>📅 Monthly Check-in</span><small>what really happened</small></div>
+      <div class="mn-sec-body">
+        <div id="mn-months"></div>
+        <details class="mn-det"><summary>+ Add</summary><div class="mn-form">
+          <input id="mn-m-month" type="month" title="Month" />
+          <input id="mn-m-in" type="number" inputmode="decimal" placeholder="Money in $" />
+          <input id="mn-m-out" type="number" inputmode="decimal" placeholder="Money out $" />
+          <button class="abtn abtn-g" data-mn="add-month">+ Add Month</button>
+        </div></details>
+      </div>
+    </div>
+
     <!-- GOALS -->
     <div class="mn-sec">
       <div class="mn-sec-hdr"><span>🎯 Money Goals</span><small id="mn-goal-cnt"></small></div>
       <div class="mn-sec-body">
         <div id="mn-goals"></div>
-        <div class="mn-form">
+        <details class="mn-det"><summary>+ Add</summary><div class="mn-form">
           <input id="mn-g-name" class="wide" placeholder="Goal (e.g., Emergency fund)" />
           <input id="mn-g-target" type="number" inputmode="decimal" placeholder="Target $" />
           <input id="mn-g-saved" type="number" inputmode="decimal" placeholder="Saved so far $" />
           <input id="mn-g-by" type="month" title="Reach it by" />
           <select id="mn-g-kind"><option value="save">Saving up</option><option value="payoff">Paying off</option></select>
           <button class="abtn abtn-g" data-mn="add-goal">+ Add Goal</button>
-        </div>
+        </div></details>
       </div>
     </div>
 
@@ -1162,13 +1185,13 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
       <div class="mn-sec-body">
         <div class="mn-note">Payoff dates assume you keep paying the same amount each month. Add the APR for a closer estimate.</div>
         <div id="mn-debts"></div>
-        <div class="mn-form">
+        <details class="mn-det"><summary>+ Add</summary><div class="mn-form">
           <input id="mn-d-name" placeholder="Card or loan" />
           <input id="mn-d-bal" type="number" inputmode="decimal" placeholder="Balance $" />
           <input id="mn-d-pay" type="number" inputmode="decimal" placeholder="Monthly payment $" />
           <input id="mn-d-apr" type="number" inputmode="decimal" placeholder="APR % (optional)" />
           <button class="abtn abtn-g" data-mn="add-debt">+ Add Debt</button>
-        </div>
+        </div></details>
       </div>
     </div>
 
@@ -1179,7 +1202,7 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
         <div class="mn-split" id="mn-bill-split"></div>
         <div class="mn-note">Tap the box when a bill is paid this month. Checks reset each new month.</div>
         <div id="mn-bills"></div>
-        <div class="mn-form">
+        <details class="mn-det"><summary>+ Add</summary><div class="mn-form">
           <input id="mn-b-name" placeholder="Bill" />
           <input id="mn-b-amt" type="number" inputmode="decimal" placeholder="Amount $" />
           <select id="mn-b-cat"></select>
@@ -1187,7 +1210,7 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
           <input id="mn-b-due" placeholder="Due (e.g., 7th)" />
           <input id="mn-b-method" placeholder="Paid with" />
           <button class="abtn abtn-g" data-mn="add-bill">+ Add Bill</button>
-        </div>
+        </div></details>
       </div>
     </div>
 
@@ -1198,12 +1221,12 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
         <div class="mn-split" id="mn-inc-split"></div>
         <div class="mn-note">Turn a source off to see "what if" without deleting it.</div>
         <div id="mn-income"></div>
-        <div class="mn-form">
+        <details class="mn-det"><summary>+ Add</summary><div class="mn-form">
           <input id="mn-i-name" placeholder="Source (e.g., Amazon)" />
           <input id="mn-i-amt" type="number" inputmode="decimal" placeholder="Per month $" />
           <select id="mn-i-who"><option value="dk">DK</option><option value="ck">CK</option></select>
           <button class="abtn abtn-g" data-mn="add-income">+ Add Income</button>
-        </div>
+        </div></details>
       </div>
     </div>
 
@@ -1211,7 +1234,7 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
     <div class="mn-sec mn-setup">
       <div class="mn-sec-hdr"><span>⚙️ Import / Export</span><small>backup</small></div>
       <div class="mn-sec-body">
-        <div class="mn-note">Paste a money backup to load it, or copy yours out. Importing replaces the bills, income, goals and debts on this tab.</div>
+        <div class="mn-note">Paste a money backup to load it, or copy yours out. Importing replaces what is on this tab.</div>
         <textarea id="mn-json" spellcheck="false" placeholder='{"bills":[...],"income":[...],"goals":[...],"debts":[...]}'></textarea>
         <div class="mn-goal-btns">
           <button data-mn="import">Import</button>
@@ -2551,12 +2574,17 @@ function mnNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
 function mnFmt(n) { return fmtMoney(Math.round(n * 100) / 100); }
 function mnWhoChip(w) { w = MN_WHO[w] ? w : 'both'; return '<span class="mn-who ' + w + '">' + MN_WHO[w] + '</span>'; }
 
+// Late in the month, plans count from the 1st of next month.
+function mnPlanStart() {
+  const n = new Date();
+  return new Date(n.getFullYear(), n.getMonth() + (n.getDate() > 20 ? 1 : 0), 1);
+}
 function mnMonthsLeft(by) {
   if (!by) return null;
   const p = String(by).split('-');
   const y = +p[0], m = +p[1];
   if (!y || !m) return null;
-  const now = new Date();
+  const now = mnPlanStart();
   return Math.max(1, (y - now.getFullYear()) * 12 + (m - (now.getMonth() + 1)) + 1);
 }
 function mnMonthLabel(ym) {
@@ -2574,7 +2602,7 @@ function mnPayoffMonths(bal, pay, apr) {
   return Math.ceil(-Math.log(1 - r * bal / pay) / Math.log(1 + r));
 }
 function mnAddMonths(n) {
-  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n - 1);
+  const d = mnPlanStart(); d.setMonth(d.getMonth() + n - 1);
   return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
@@ -2619,6 +2647,24 @@ function renderMoney() {
     alert.innerHTML = '<div class="mn-good">Goals are on track: ' + mnFmt(t.goalsNeed) + ' a month covers them, leaving ' + mnFmt(t.left - t.goalsNeed) + ' for everything else.</div>';
   } else alert.innerHTML = '';
 
+  // This month's plan
+  const planRow = (n, a, cls, sub) => '<div class="mn-row ' + (cls || '') + '"><span class="nm">' + n + (sub ? '<span class="sub">' + sub + '</span>' : '') + '</span><span class="amt">' + a + '</span></div>';
+  const need = mnGet('goals').map(g => ({ g, m: mnMonthsLeft(g.by), rem: mnNum(g.target) - mnNum(g.saved) })).filter(x => x.m && x.rem > 0);
+  const spend = t.left - t.goalsNeed;
+  document.getElementById('mn-plan').innerHTML =
+    planRow('Money in', mnFmt(t.inAll)) + planRow('Pay bills', '- ' + mnFmt(t.outAll))
+    + need.map(x => planRow((x.g.kind === 'payoff' ? 'Pay toward: ' : 'Set aside: ') + escHtml(x.g.name || ''), '- ' + mnFmt(x.rem / x.m), '', 'by ' + mnMonthLabel(x.g.by))).join('')
+    + planRow(spend < 0 ? 'Short by' : 'Left for everything else', '<span class="' + (spend < 0 ? 'mn-down' : 'mn-up') + '">' + mnFmt(Math.abs(spend)) + '</span>', 'tot');
+
+  // Monthly check-in, newest first
+  const months = mnGet('months').slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
+  document.getElementById('mn-months').innerHTML = months.length ? months.map(m => {
+    const net = mnNum(m.in) - mnNum(m.out);
+    return '<div class="mn-row"><span class="nm">' + mnMonthLabel(m.month) + '<span class="sub">In ' + mnFmt(mnNum(m.in)) + ' · Out ' + mnFmt(mnNum(m.out)) + (m.note ? ' · ' + escHtml(m.note) : '') + '</span></span>'
+      + '<span class="amt ' + (net < 0 ? 'mn-down' : 'mn-up') + '">' + (net < 0 ? '' : '+') + mnFmt(net) + '</span>'
+      + '<button class="mn-ico" title="Delete" data-mn="month-del" data-id="' + m.id + '">✕</button></div>';
+  }).join('') : '<div class="empty">Add a month from your bank statement.</div>';
+
   // Goals
   const goals = mnGet('goals');
   document.getElementById('mn-goal-cnt').textContent = goals.length ? goals.filter(g => mnNum(g.saved) >= mnNum(g.target)).length + ' of ' + goals.length + ' reached' : '';
@@ -2649,7 +2695,7 @@ function renderMoney() {
   document.getElementById('mn-debt-total').textContent = debts.length ? mnFmt(debtTotal) + ' total' : '';
   document.getElementById('mn-debts').innerHTML = debts.length ? debts.map(d => {
     const n = mnPayoffMonths(mnNum(d.balance), mnNum(d.payment), mnNum(d.apr));
-    const when = mnNum(d.balance) <= 0 ? '🎉 Paid off' : n == null ? 'Payment too low to pay it off' : 'Paid off ' + mnAddMonths(n) + ' (' + n + ' mo)';
+    const when = mnNum(d.balance) <= 0 ? '🎉 Paid off' : n == null ? 'Payment too low to pay it off' : 'Paid off ' + mnAddMonths(n) + (mnNum(d.apr) ? '' : ' or later') + ' (' + n + (mnNum(d.apr) ? '' : '+') + ' mo)';
     return '<div class="mn-row">'
       + '<span class="nm">' + escHtml(d.name || '') + '<span class="sub">' + mnFmt(mnNum(d.payment)) + '/mo' + (mnNum(d.apr) ? ' · ' + mnNum(d.apr) + '% APR' : '') + ' · ' + when + '</span></span>'
       + '<span class="amt">' + mnFmt(mnNum(d.balance)) + '</span>'
@@ -2723,6 +2769,14 @@ async function mnAction(act, id) {
     mnClear(['mn-g-name', 'mn-g-target', 'mn-g-saved', 'mn-g-by']);
     return mnSet('goals', list);
   }
+  if (act === 'add-month') {
+    const month = mnVal('mn-m-month');
+    if (!month) { alert('Pick a month.'); return; }
+    const list = mnGet('months').filter(m => m.month !== month);
+    list.push({ id: newId('m'), month, in: mnNum(mnVal('mn-m-in')), out: mnNum(mnVal('mn-m-out')) });
+    mnClear(['mn-m-month', 'mn-m-in', 'mn-m-out']);
+    return mnSet('months', list);
+  }
   if (act === 'add-debt') {
     const name = mnVal('mn-d-name');
     if (!name) { alert('Add a name for the card or loan.'); return; }
@@ -2748,7 +2802,7 @@ async function mnAction(act, id) {
     return mnSet('income', list);
   }
 
-  const kindOf = { goal: 'goals', debt: 'debts', bill: 'bills', inc: 'income' };
+  const kindOf = { goal: 'goals', debt: 'debts', bill: 'bills', inc: 'income', month: 'months' };
   const pre = act.split('-')[0];
   const kind = kindOf[pre];
   if (!kind) {
@@ -2761,13 +2815,17 @@ async function mnAction(act, id) {
   if (!it) return;
 
   if (act.endsWith('-del')) {
-    if (!confirm('Delete "' + (it.name || 'this item') + '"?')) return;
+    if (!confirm('Delete "' + (it.name || mnMonthLabel(it.month) || 'this item') + '"?')) return;
     return mnSet(kind, list.filter(x => x.id !== id));
   }
   if (act === 'goal-add') {
     const n = mnAskNum('How much did you add? (use a minus number to take some out)', '');
     if (n == null) return;
     it.saved = Math.round((mnNum(it.saved) + n) * 100) / 100;
+    if (it.debt) {
+      const debts = mnGet('debts'), d = debts.find(x => x.name === it.debt);
+      if (d) { d.balance = Math.max(0, Math.round((mnNum(d.balance) - n) * 100) / 100); await mnSet('debts', debts); }
+    }
     return mnSet(kind, list);
   }
   if (act === 'goal-edit') {
@@ -2781,6 +2839,8 @@ async function mnAction(act, id) {
   if (act === 'debt-pay') {
     const n = mnAskNum('Payment amount:', it.payment); if (n == null) return;
     it.balance = Math.max(0, Math.round((mnNum(it.balance) - n) * 100) / 100);
+    const linked = mnGet('goals'), lg = linked.find(x => x.debt && x.debt === it.name);
+    if (lg) { lg.saved = Math.round((mnNum(lg.saved) + n) * 100) / 100; await mnSet('goals', linked); }
     return mnSet(kind, list);
   }
   if (act === 'debt-edit') {
@@ -2823,7 +2883,7 @@ async function mnImport() {
   if (!raw) { alert('Paste a backup into the box first.'); return; }
   let d;
   try { d = JSON.parse(raw); } catch (e) { alert('That backup is not valid. Check that you pasted all of it.'); return; }
-  const kinds = ['bills', 'income', 'goals', 'debts'].filter(k => Array.isArray(d[k]));
+  const kinds = ['bills', 'income', 'goals', 'debts', 'months'].filter(k => Array.isArray(d[k]));
   if (!kinds.length) { alert('No bills, income, goals or debts found in that backup.'); return; }
   if (!confirm('Replace ' + kinds.join(', ') + ' with this backup?')) return;
   for (const k of kinds) {
@@ -2836,7 +2896,7 @@ async function mnImport() {
   alert('Imported ' + kinds.join(', ') + '.');
 }
 function mnExport() {
-  const out = JSON.stringify({ bills: mnGet('bills'), income: mnGet('income'), goals: mnGet('goals'), debts: mnGet('debts') });
+  const out = JSON.stringify({ bills: mnGet('bills'), income: mnGet('income'), goals: mnGet('goals'), debts: mnGet('debts'), months: mnGet('months') });
   const ta = document.getElementById('mn-json');
   ta.value = out;
   ta.select();
