@@ -990,6 +990,12 @@ body[data-view=weekly] #csel-year,body[data-view=monthly] #csel-year{display:non
 .tube i{display:block;width:100%;border-radius:10px;transition:height .8s var(--ios);box-shadow:inset 4px 0 5px -3px rgba(255,255,255,.5);}
 .tubes img{width:32px;height:32px;}
 .paidhead{display:flex;justify-content:space-between;padding:16px 18px 6px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;}
+.mnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.mnav>button{width:44px;height:44px;border:0;border-radius:16px;background:#fff;color:var(--text);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;}
+.mnav>button:disabled{opacity:.35;box-shadow:none;cursor:default;}
+.mnav b{font-size:18px;text-align:center;}
+.mnav b button{display:block;margin:0 auto;padding:6px 10px;border:0;background:none;color:var(--d);font:600 14px 'Figtree',system-ui,sans-serif;cursor:pointer;}
+#mn-past .big{display:block;margin-top:2px;}#mn-past .say{margin-top:14px;}
 </style>
 </head>
 <body>
@@ -2819,7 +2825,7 @@ function renderMoney() {
 // Slide the bars and count the totals from what was showing before
 let mnLast = null, mnGrowRun = 0;
 function mnGrow(body) {
-  const was = mnLast, now = { who: mnWho, n: {}, f: {} }, run = ++mnGrowRun, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const was = mnLast, now = { who: mnWho + mnBillMonth(), n: {}, f: {} }, run = ++mnGrowRun, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nums = [...body.querySelectorAll('[data-count]')], fills = [...body.querySelectorAll('[data-fill]')];
   nums.forEach(e => { now.n[e.dataset.count] = +e.dataset.to; }); fills.forEach(e => { now.f[e.dataset.fill] = +e.dataset.to; });
   mnLast = now;
@@ -2895,27 +2901,51 @@ function mnOverview() {
   return h + '<button class="add-open press" data-mn="backup" style="margin-top:22px">Backup and restore</button>';
 }
 
+// Which month the Bills tab is showing. null = this month.
+let mnView = null, mnPastOpen = null;
+function mnBillMonth() { return mnTab === 'bills' && mnView ? mnView : mnMonthKey(); }
+// What a bill cost in a month: the amount saved when it was checked off,
+// so changing a bill later does not rewrite older months.
+function mnAmtIn(b, mk) { return (b.paid || []).includes(mk) && b.paidAmt && b.paidAmt[mk] != null ? mnNum(b.paidAmt[mk]) : mnNum(b.amount); }
+function mnStep(mk, n) { const p = mk.split('-'); return mnMonthKey(new Date(+p[0], +p[1] - 1 + n, 1)); }
+function mnMonthName(mk) { const p = mk.split('-'), d = new Date(+p[0], +p[1] - 1, 1); return d.toLocaleDateString('en-US', +p[0] === new Date().getFullYear() ? { month: 'long' } : { month: 'long', year: 'numeric' }); }
+function mnFirstMonth() {
+  const l = mnGet('months').map(m => m.month).concat(...mnGet('bills').map(b => b.paid || [])).filter(m => /^\d{4}-\d{2}$/.test(m || '')).sort();
+  return l[0] && l[0] < mnStep(mnMonthKey(), -1) ? l[0] : mnStep(mnMonthKey(), -1);
+}
+function mnMonthNav(mk) {
+  const now = mnMonthKey(), back = mk > mnFirstMonth(), fwd = mk < now, ic = d => '<svg class="i" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+  return '<div class="mnav"><button class="press" data-mn="bills-prev" aria-label="Previous month"' + (back ? '' : ' disabled') + '>' + ic('M15 5l-7 7 7 7') + '</button><b>' + mnMonthName(mk) + (mk === now ? '' : '<button data-mn="bills-now">Back to this month</button>') + '</b><button class="press" data-mn="bills-next" aria-label="Next month"' + (fwd ? '' : ' disabled') + '>' + ic('M9 5l7 7-7 7') + '</button></div>';
+}
+function mnPastSummary(mk) {
+  const m = mnGet('months').find(x => x.month === mk), name = mnMonthName(mk); if (!m) return '';
+  const n = mnNum(m.in) - mnNum(m.out);
+  return '<div class="card sumcard" id="mn-past"><div class="r"><span><small>Came in</small><b class="big">' + mnR(mnNum(m.in)) + '</b></span><span style="text-align:right"><small>Went out</small><b class="big">' + mnR(mnNum(m.out)) + '</b></span></div><div class="say' + (n < 0 ? ' bad' : '') + '">' + name + ' ended ' + (n < 0 ? mnR(-n) + ' over.' : mnR(n) + ' ahead.') + (m.note ? ' ' + escHtml(m.note) + '.' : '') + '</div></div>';
+}
+
 function mnBills() {
-  const mk = mnMonthKey(), all = mnGet('bills'), t = mnTotals();
-  const isPaid = b => (b.paid || []).includes(mk), paid = all.filter(isPaid), amt = l => l.reduce((s, b) => s + mnNum(b.amount), 0);
+  const mk = mnBillMonth(), past = mk < mnMonthKey(), all = mnGet('bills').filter(b => !b.since || b.since <= mk || (b.paid || []).includes(mk));
+  const isPaid = b => (b.paid || []).includes(mk), paid = all.filter(isPaid), amt = l => l.reduce((s, b) => s + mnAmtIn(b, mk), 0), whose = b => MN_WHO[b.who] ? b.who : 'both', forWho = w => amt(all.filter(b => whose(b) === w));
+  if (past && !paid.length && mnPastOpen !== mk) return mnMonthNav(mk) + mnPastSummary(mk) + '<div class="card sumcard" style="text-align:center"><b style="font-size:17px">No bills checked off for ' + mnMonthName(mk) + '</b><button class="add-open press" data-mn="past-open">Check them off</button></div>';
   const mine = b => mnWho === 'all' || (MN_WHO[b.who] ? b.who : 'both') === mnWho;
   // The totals and bars follow whichever button is picked below them
   const showAll = all.filter(mine), showPaid = paid.filter(mine), sum = amt(showAll), done = amt(showPaid);
-  const by = {}; showAll.forEach(b => { const c = b.cat || 'Other', o = by[c] = by[c] || { all: 0, paid: 0 }; o.all += mnNum(b.amount); if (isPaid(b)) o.paid += mnNum(b.amount); });
-  const cats = Object.keys(by).sort((a, b) => by[b].all - by[a].all), month = new Date().toLocaleDateString('en-US', { month: 'long' });
-  let h = '<div class="card sumcard" id="mn-paidcard"><div class="r"><span><small>Paid in ' + month + '</small><b class="big up" data-count="paid" data-to="' + done + '">' + mnR(done) + '</b></span><span style="text-align:right"><small>Still to go</small><b class="big" data-count="left" data-to="' + (sum - done) + '">' + mnR(sum - done) + '</b></span></div>'
+  const by = {}; showAll.forEach(b => { const c = b.cat || 'Other', o = by[c] = by[c] || { all: 0, paid: 0 }; o.all += mnAmtIn(b, mk); if (isPaid(b)) o.paid += mnAmtIn(b, mk); });
+  const cats = Object.keys(by).sort((a, b) => by[b].all - by[a].all), month = mnMonthName(mk);
+  let h = mnMonthNav(mk) + '<div class="card sumcard" id="mn-paidcard"><div class="r"><span><small>Paid in ' + month + '</small><b class="big up" data-count="paid" data-to="' + done + '">' + mnR(done) + '</b></span><span style="text-align:right"><small>' + (past ? 'Not checked off' : 'Still to go') + '</small><b class="big" data-count="left" data-to="' + (sum - done) + '">' + mnR(sum - done) + '</b></span></div>'
     + '<div class="bar fat"><i data-fill="total" data-to="' + (sum ? done / sum * 100 : 0) + '" style="background:#37B286;width:' + (sum ? done / sum * 100 : 0) + '%"></i></div>'
     + '<div class="r under"><small id="mn-bill-paid">' + showPaid.length + ' of ' + showAll.length + ' paid</small><small>' + mnR(sum) + ' in all</small></div>'
     + (cats.length ? '<div class="tubes">' + cats.map(c => { const f = by[c].all ? by[c].paid / by[c].all * 100 : 0; return '<button class="press" data-mn="cat-open" data-id="' + escHtml(c) + '" aria-label="' + escHtml(c + ': ' + mnR(by[c].paid) + ' of ' + mnR(by[c].all) + ' paid') + '"><span class="tube"><i data-fill="' + escHtml(c) + '" data-to="' + f + '" style="height:' + f + '%;background:' + mnLook(c)[1] + '"></i></span>' + mnImg(mnLook(c)[0], 32) + '</button>'; }).join('') + '</div>' : '') + '</div>';
-  h += '<div class="chips">' + [['all', 'Everything', t.outAll], ['both', 'Shared', t.outBoth], ['dk', 'Daniel', t.outDK], ['ck', 'Chardae', t.outCK]].map(c => '<button class="press' + (mnWho === c[0] ? ' on' : '') + '" aria-pressed="' + (mnWho === c[0]) + '" data-mn="who" data-id="' + c[0] + '">' + c[1] + ' ' + mnR(c[2]) + '</button>').join('') + '</div>';
+  h += '<div class="chips">' + [['all', 'Everything', amt(all)], ['both', 'Shared', forWho('both')], ['dk', 'Daniel', forWho('dk')], ['ck', 'Chardae', forWho('ck')]].map(c => '<button class="press' + (mnWho === c[0] ? ' on' : '') + '" aria-pressed="' + (mnWho === c[0]) + '" data-mn="who" data-id="' + c[0] + '">' + c[1] + ' ' + mnR(c[2]) + '</button>').join('') + '</div>';
   const list = showAll.slice();
   const day = b => { const m = /(\d+)/.exec(b.due || ''); return m ? +m[1] : 99; };
   list.sort((a, b) => isPaid(a) - isPaid(b) || day(a) - day(b) || mnNum(b.amount) - mnNum(a.amount));
   h += '<div class="list" id="mn-bills">' + (list.length ? list.map((b, ix) => {
     const p = isPaid(b), split = p && (ix === 0 || !isPaid(list[ix - 1])) ? '<div class="paidhead"><span>Paid</span><span>' + mnR(done) + '</span></div>' : '', due = b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : 'No due date';
-    return split + '<div class="row' + (p ? ' paid' : '') + '" role="button" tabindex="0" data-mn="bill-open" data-id="' + escHtml(b.id) + '">' + mnImg(mnLook(b.cat)[0]) + '<span class="t"><span class="n">' + escHtml(b.name || '') + '</span><span class="s">' + (p ? 'Paid' : escHtml(due)) + ' ' + mnWhoTag(b.who) + '</span></span><span class="v">' + mnFmt(mnNum(b.amount)) + '</span>'
+    return split + '<div class="row' + (p ? ' paid' : '') + '" role="button" tabindex="0" data-mn="bill-open" data-id="' + escHtml(b.id) + '">' + mnImg(mnLook(b.cat)[0]) + '<span class="t"><span class="n">' + escHtml(b.name || '') + '</span><span class="s">' + (p ? 'Paid' : escHtml(due)) + ' ' + mnWhoTag(b.who) + '</span></span><span class="v">' + mnFmt(mnAmtIn(b, mk)) + '</span>'
       + '<button class="tick' + (p ? ' on' : '') + '" aria-label="' + escHtml((p ? 'Paid: ' : 'Mark paid: ') + (b.name || '')) + '" aria-pressed="' + p + '" data-mn="bill-paid" data-id="' + escHtml(b.id) + '"><i><svg class="i" style="stroke-width:3.2" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></i></button></div>';
   }).join('') : '<div class="empty">No bills here yet.</div>') + '</div>';
+  if (past) return h + (mnPastSummary(mk) ? '<h2 class="sec">The whole month</h2>' + mnPastSummary(mk) : '');
   return h + '<button class="add-open press" data-mn="add-bill">Add a bill</button>';
 }
 
@@ -2975,10 +3005,13 @@ function mnSave(kind, id) {
   let list = mnGet(kind); const it = id && list.find(x => x.id === id);
   if (it) {
     if (kind === 'debts' && it.name !== o.name) { const gs = mnGet('goals'); let ch = false; gs.forEach(g => { if (g.debt === it.name) { g.debt = o.name; ch = true; } }); if (ch) mnSet('goals', gs); }
+    if (kind === 'bills') (it.paid || []).forEach(m => { if (!it.paidAmt || it.paidAmt[m] == null) it.paidAmt = Object.assign({}, it.paidAmt, { [m]: mnNum(it.amount) }); });
     Object.assign(it, o);
+    // Fixing the amount of a bill already checked off also fixes the month on screen
+    if (kind === 'bills') { const mk = mnBillMonth(); if ((it.paid || []).includes(mk)) it.paidAmt = Object.assign({}, it.paidAmt, { [mk]: o.amount }); }
   } else {
     if (kind === 'months') list = list.filter(m => m.month !== o.month);
-    list.push(Object.assign({ id: newId(kind[0]) }, o, kind === 'bills' ? { paid: [] } : kind === 'income' ? { on: true } : {}));
+    list.push(Object.assign({ id: newId(kind[0]) }, o, kind === 'bills' ? { paid: [], since: mnMonthKey() } : kind === 'income' ? { on: true } : {}));
   }
   haptic(12); closeSheet(); return mnSet(kind, list);
 }
@@ -3004,6 +3037,11 @@ async function mnAction(act, id) {
   const adds = { 'add-goal': 'goals', 'add-bill': 'bills', 'add-debt': 'debts', 'add-income': 'income', 'add-month': 'months' };
   if (adds[act]) return mnForm(adds[act]);
   if (act === 'who') { haptic(6); mnWho = id; return renderMoney(); }
+  if (act === 'bills-prev' || act === 'bills-next' || act === 'bills-now') {
+    const now = mnMonthKey(), to = act === 'bills-now' ? now : mnStep(mnBillMonth(), act === 'bills-prev' ? -1 : 1);
+    haptic(6); mnView = to >= now ? null : to < mnFirstMonth() ? mnFirstMonth() : to; mnPastOpen = null; return renderMoney();
+  }
+  if (act === 'past-open') { mnPastOpen = mnBillMonth(); return renderMoney(); }
   if (act === 'cats-all') { mnAllCats = !mnAllCats; return renderMoney(); }
   if (act === 'import') return mnImport();
   if (act === 'export') return mnExport();
@@ -3014,20 +3052,21 @@ async function mnAction(act, id) {
     return openSheet({ title: 'Next 7 days', img: 'coins', sub: mnFmt(l.reduce((s, x) => s + mnNum(x.b.amount), 0)) + ' in all', rows: l.map(x => ({ label: x.b.name || '', small: x.d === 0 ? 'Today' : x.d === 1 ? 'Tomorrow' : 'In ' + x.d + ' days', val: mnFmt(mnNum(x.b.amount)), act: () => mnAction('bill-open', x.b.id) })) });
   }
   if (act === 'cat-open') {
-    const list = mnGet('bills').filter(b => (b.cat || 'Other') === id).sort((a, b) => mnNum(b.amount) - mnNum(a.amount));
-    return openSheet({ title: id, sub: mnFmt(list.reduce((s, b) => s + mnNum(b.amount), 0)) + ' a month', img: mnLook(id)[0], rows: list.map(b => ({ label: b.name || '', small: (b.paid || []).includes(mnMonthKey()) ? 'Paid' : b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', val: mnFmt(mnNum(b.amount)), act: () => mnAction('bill-open', b.id) })) });
+    const mk = mnBillMonth(), list = mnGet('bills').filter(b => (b.cat || 'Other') === id && (!b.since || b.since <= mk || (b.paid || []).includes(mk))).sort((a, b) => mnAmtIn(b, mk) - mnNum(a.amount));
+    return openSheet({ title: id, sub: mnFmt(list.reduce((s, b) => s + mnAmtIn(b, mk), 0)) + ' a month', img: mnLook(id)[0], rows: list.map(b => ({ label: b.name || '', small: (b.paid || []).includes(mk) ? 'Paid' : b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', val: mnFmt(mnAmtIn(b, mk)), act: () => mnAction('bill-open', b.id) })) });
   }
   const kind = { goal: 'goals', debt: 'debts', bill: 'bills', inc: 'income', month: 'months' }[act.split('-')[0]];
   if (!kind) return;
   const list = mnGet(kind), it = list.find(x => x.id === id); if (!it) return;
   if (act === 'bill-paid') {
-    const mk = mnMonthKey(), now = new Date();
-    it.paid = (it.paid || []).filter(m => m >= mnMonthKey(new Date(now.getFullYear() - 1, now.getMonth(), 1)));
-    if (it.paid.includes(mk)) it.paid = it.paid.filter(m => m !== mk); else it.paid.push(mk);
+    const mk = mnBillMonth(), now = new Date();
+    it.paid = (it.paid || []).filter(m => m >= mnMonthKey(new Date(now.getFullYear() - 3, now.getMonth(), 1)));
+    if (it.paid.includes(mk)) { it.paid = it.paid.filter(m => m !== mk); if (it.paidAmt) delete it.paidAmt[mk]; }
+    else { it.paid.push(mk); it.paidAmt = Object.assign({}, it.paidAmt, { [mk]: mnNum(it.amount) }); }
     haptic(12); closeSheet();
     const saved = mnSet(kind, list), card = document.getElementById('mn-paidcard');
     if (!card || card.getBoundingClientRect().bottom < 90) {
-      const total = l => l.reduce((a, b) => a + mnNum(b.amount), 0), got = total(list.filter(b => (b.paid || []).includes(mk)));
+      const total = l => l.reduce((a, b) => a + mnAmtIn(b, mk), 0), got = total(list.filter(b => (b.paid || []).includes(mk)));
       softToast(mnR(got) + ' paid, ' + mnR(total(list) - got) + ' to go');
     }
     return saved;
@@ -3045,11 +3084,11 @@ async function mnAction(act, id) {
     return openSheet({ title: it.name, img: 'card', sub: mnFmt(mnNum(it.balance)) + ' owed' + (a == null ? '' : ', ' + a + '% interest'), rows: [{ label: 'Log a payment', on: true, act: () => mnAmount(it.name, 'card', 'How much came off the balance?', it.payment, n => mnPut('debts', id, n)) }, { label: 'Update the balance', act: () => mnAmount(it.name, 'card', 'What do you owe now?', it.balance, n => { const l = mnGet('debts'), d = l.find(x => x.id === id); d.balance = n; mnSet('debts', l); }) }, edit, mnDel(kind, id, it.name)] });
   }
   if (act === 'bill-open') {
-    const p = (it.paid || []).includes(mnMonthKey());
-    return openSheet({ title: it.name, img: mnLook(it.cat)[0], sub: [mnFmt(mnNum(it.amount)), it.method ? 'paid with ' + it.method : '', it.note || ''].filter(Boolean).join(', '), rows: [{ label: p ? 'Mark as not paid' : 'Mark as paid', on: true, act: () => mnAction('bill-paid', id) }, edit, mnDel(kind, id, it.name)] });
+    const p = (it.paid || []).includes(mnBillMonth());
+    return openSheet({ title: it.name, img: mnLook(it.cat)[0], sub: [mnFmt(mnAmtIn(it, mnBillMonth())), it.method ? 'paid with ' + it.method : '', it.note || ''].filter(Boolean).join(', '), rows: [{ label: p ? 'Mark as not paid' : 'Mark as paid', on: true, act: () => mnAction('bill-paid', id) }, edit, mnDel(kind, id, it.name)] });
   }
   if (act === 'inc-open') return openSheet({ title: it.name, img: 'coins', sub: mnFmt(mnNum(it.amount)) + ' a month' + (it.note ? '. ' + it.note : ''), rows: [edit, mnDel(kind, id, it.name)] });
-  if (act === 'month-open') return openSheet({ title: mnMonthLabel(it.month), img: 'coins', sub: mnFmt(mnNum(it.in)) + ' in, ' + mnFmt(mnNum(it.out)) + ' out' + (it.note ? '. ' + it.note : ''), rows: [edit, mnDel(kind, id, mnMonthLabel(it.month))] });
+  if (act === 'month-open') return openSheet({ title: mnMonthLabel(it.month), img: 'coins', sub: mnFmt(mnNum(it.in)) + ' in, ' + mnFmt(mnNum(it.out)) + ' out' + (it.note ? '. ' + it.note : ''), rows: [{ label: 'See the bills', on: true, act: () => { closeSheet(); mnTab = 'bills'; mnView = it.month >= mnMonthKey() ? null : it.month; mnPastOpen = null; toTop(); renderMoney(); } }, edit, mnDel(kind, id, mnMonthLabel(it.month))] });
 }
 
 async function mnImport() {
@@ -3079,7 +3118,7 @@ function mnExport() {
 
 document.addEventListener('click', e => {
   const mt = e.target.closest('[data-mntab]');
-  if (mt) { haptic(6); mnTab = mt.dataset.mntab; toTop(); renderMoney(); return; }
+  if (mt) { haptic(6); mnTab = mt.dataset.mntab; mnView = null; mnPastOpen = null; toTop(); renderMoney(); return; }
   const el = e.target.closest('[data-mn]');
   if (!el || !el.closest('#view-money')) return;
   e.preventDefault(); e.stopPropagation();
@@ -4603,7 +4642,7 @@ function navMonth(d) {
 
 function switchView(v) {
   if (curView === v) return;   // avoid redundant work if tab already active
-  curView = v;
+  curView = v; mnView = null; mnPastOpen = null;
   haptic(8);
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.view===v));
   document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id==='view-'+v));
