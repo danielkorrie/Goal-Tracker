@@ -982,6 +982,14 @@ body[data-view=weekly] #csel-year,body[data-view=monthly] #csel-year{display:non
 .daydone{padding:26px 20px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:12px;}
 .daydone img{animation:popIn2 .6s var(--sp);}
 .daydone b{font-size:21px;letter-spacing:-.015em;}.daydone span{font-size:15px;color:var(--soft);}
+#mn-paidcard .big{display:block;margin-top:2px;}
+#mn-paidcard .under{margin-top:8px;}
+.tubes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:18px;}
+.tubes button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;}
+.tube{display:flex;align-items:flex-end;width:20px;height:72px;border-radius:10px;background:var(--track);overflow:hidden;}
+.tube i{display:block;width:100%;border-radius:10px;transition:height .8s var(--ios);box-shadow:inset 4px 0 5px -3px rgba(255,255,255,.5);}
+.tubes img{width:32px;height:32px;}
+.paidhead{display:flex;justify-content:space-between;padding:16px 18px 6px;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;}
 </style>
 </head>
 <body>
@@ -2804,7 +2812,32 @@ function renderMoney() {
   // Keep the sideways scroll where it was when numbers change
   const sn = body.querySelector('.snap'), sx = sn ? sn.scrollLeft : 0;
   body.innerHTML = { overview: mnOverview, bills: mnBills, debt: mnDebts, income: mnIncome }[mnTab]();
+  if (mnTab === 'bills') mnGrow(body); else mnLast = null;
   if (sx) { const s2 = body.querySelector('.snap'); if (s2) s2.scrollLeft = sx; }
+}
+
+// Slide the bars and count the totals from what was showing before
+let mnLast = null, mnGrowRun = 0;
+function mnGrow(body) {
+  const was = mnLast, now = { who: mnWho, n: {}, f: {} }, run = ++mnGrowRun, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nums = [...body.querySelectorAll('[data-count]')], fills = [...body.querySelectorAll('[data-fill]')];
+  nums.forEach(e => { now.n[e.dataset.count] = +e.dataset.to; }); fills.forEach(e => { now.f[e.dataset.fill] = +e.dataset.to; });
+  mnLast = now;
+  if (!was || still || was.who !== now.who) return;
+  fills.forEach(e => {
+    const a = was.f[e.dataset.fill], b = +e.dataset.to; if (a == null || a === b) return;
+    const side = e.dataset.fill === 'total' ? 'width' : 'height';
+    e.style.transition = 'none'; e.style[side] = a + '%'; void e.offsetWidth; e.style.transition = ''; e.style[side] = b + '%';
+  });
+  const go = nums.filter(e => was.n[e.dataset.count] !== +e.dataset.to); if (!go.length) return;
+  const t0 = performance.now();
+  go.forEach(e => { e.textContent = mnR(was.n[e.dataset.count]); });
+  (function step(t) {
+    if (run !== mnGrowRun) return;
+    const k = Math.max(0, Math.min(1, (t - t0) / 600)), q = 1 - Math.pow(1 - k, 3);
+    go.forEach(e => { const a = was.n[e.dataset.count], b = +e.dataset.to; e.textContent = mnR(k < 1 ? a + (b - a) * q : b); });
+    if (k < 1) requestAnimationFrame(step);
+  })(t0);
 }
 
 function mnGauge(t) {
@@ -2865,14 +2898,22 @@ function mnOverview() {
 function mnBills() {
   const mk = mnMonthKey(), all = mnGet('bills'), t = mnTotals();
   const isPaid = b => (b.paid || []).includes(mk), paid = all.filter(isPaid), amt = l => l.reduce((s, b) => s + mnNum(b.amount), 0);
-  let h = '<div class="card sumcard"><div class="r"><span class="big">' + mnR(amt(all) - amt(paid)) + ' to go</span><small id="mn-bill-paid">' + paid.length + ' of ' + all.length + ' paid</small></div><div class="bar fat"><i style="background:#37B286;width:' + (all.length ? paid.length / all.length * 100 : 0) + '%"></i></div></div>';
+  const mine = b => mnWho === 'all' || (MN_WHO[b.who] ? b.who : 'both') === mnWho;
+  // The totals and bars follow whichever button is picked below them
+  const showAll = all.filter(mine), showPaid = paid.filter(mine), sum = amt(showAll), done = amt(showPaid);
+  const by = {}; showAll.forEach(b => { const c = b.cat || 'Other', o = by[c] = by[c] || { all: 0, paid: 0 }; o.all += mnNum(b.amount); if (isPaid(b)) o.paid += mnNum(b.amount); });
+  const cats = Object.keys(by).sort((a, b) => by[b].all - by[a].all), month = new Date().toLocaleDateString('en-US', { month: 'long' });
+  let h = '<div class="card sumcard" id="mn-paidcard"><div class="r"><span><small>Paid in ' + month + '</small><b class="big up" data-count="paid" data-to="' + done + '">' + mnR(done) + '</b></span><span style="text-align:right"><small>Still to go</small><b class="big" data-count="left" data-to="' + (sum - done) + '">' + mnR(sum - done) + '</b></span></div>'
+    + '<div class="bar fat"><i data-fill="total" data-to="' + (sum ? done / sum * 100 : 0) + '" style="background:#37B286;width:' + (sum ? done / sum * 100 : 0) + '%"></i></div>'
+    + '<div class="r under"><small id="mn-bill-paid">' + showPaid.length + ' of ' + showAll.length + ' paid</small><small>' + mnR(sum) + ' in all</small></div>'
+    + (cats.length ? '<div class="tubes">' + cats.map(c => { const f = by[c].all ? by[c].paid / by[c].all * 100 : 0; return '<button class="press" data-mn="cat-open" data-id="' + escHtml(c) + '" aria-label="' + escHtml(c + ': ' + mnR(by[c].paid) + ' of ' + mnR(by[c].all) + ' paid') + '"><span class="tube"><i data-fill="' + escHtml(c) + '" data-to="' + f + '" style="height:' + f + '%;background:' + mnLook(c)[1] + '"></i></span>' + mnImg(mnLook(c)[0], 32) + '</button>'; }).join('') + '</div>' : '') + '</div>';
   h += '<div class="chips">' + [['all', 'Everything', t.outAll], ['both', 'Shared', t.outBoth], ['dk', 'Daniel', t.outDK], ['ck', 'Chardae', t.outCK]].map(c => '<button class="press' + (mnWho === c[0] ? ' on' : '') + '" aria-pressed="' + (mnWho === c[0]) + '" data-mn="who" data-id="' + c[0] + '">' + c[1] + ' ' + mnR(c[2]) + '</button>').join('') + '</div>';
-  const list = all.filter(b => mnWho === 'all' || (MN_WHO[b.who] ? b.who : 'both') === mnWho);
+  const list = showAll.slice();
   const day = b => { const m = /(\d+)/.exec(b.due || ''); return m ? +m[1] : 99; };
   list.sort((a, b) => isPaid(a) - isPaid(b) || day(a) - day(b) || mnNum(b.amount) - mnNum(a.amount));
-  h += '<div class="list" id="mn-bills">' + (list.length ? list.map(b => {
-    const p = isPaid(b), due = b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : 'No due date';
-    return '<div class="row' + (p ? ' paid' : '') + '" role="button" tabindex="0" data-mn="bill-open" data-id="' + escHtml(b.id) + '">' + mnImg(mnLook(b.cat)[0]) + '<span class="t"><span class="n">' + escHtml(b.name || '') + '</span><span class="s">' + (p ? 'Paid' : escHtml(due)) + ' ' + mnWhoTag(b.who) + '</span></span><span class="v">' + mnFmt(mnNum(b.amount)) + '</span>'
+  h += '<div class="list" id="mn-bills">' + (list.length ? list.map((b, ix) => {
+    const p = isPaid(b), split = p && (ix === 0 || !isPaid(list[ix - 1])) ? '<div class="paidhead"><span>Paid</span><span>' + mnR(done) + '</span></div>' : '', due = b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : 'No due date';
+    return split + '<div class="row' + (p ? ' paid' : '') + '" role="button" tabindex="0" data-mn="bill-open" data-id="' + escHtml(b.id) + '">' + mnImg(mnLook(b.cat)[0]) + '<span class="t"><span class="n">' + escHtml(b.name || '') + '</span><span class="s">' + (p ? 'Paid' : escHtml(due)) + ' ' + mnWhoTag(b.who) + '</span></span><span class="v">' + mnFmt(mnNum(b.amount)) + '</span>'
       + '<button class="tick' + (p ? ' on' : '') + '" aria-label="' + escHtml((p ? 'Paid: ' : 'Mark paid: ') + (b.name || '')) + '" aria-pressed="' + p + '" data-mn="bill-paid" data-id="' + escHtml(b.id) + '"><i><svg class="i" style="stroke-width:3.2" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></i></button></div>';
   }).join('') : '<div class="empty">No bills here yet.</div>') + '</div>';
   return h + '<button class="add-open press" data-mn="add-bill">Add a bill</button>';
@@ -2974,7 +3015,7 @@ async function mnAction(act, id) {
   }
   if (act === 'cat-open') {
     const list = mnGet('bills').filter(b => (b.cat || 'Other') === id).sort((a, b) => mnNum(b.amount) - mnNum(a.amount));
-    return openSheet({ title: id, sub: mnFmt(list.reduce((s, b) => s + mnNum(b.amount), 0)) + ' a month', img: mnLook(id)[0], rows: list.map(b => ({ label: b.name || '', small: b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', val: mnFmt(mnNum(b.amount)), act: () => mnAction('bill-open', b.id) })) });
+    return openSheet({ title: id, sub: mnFmt(list.reduce((s, b) => s + mnNum(b.amount), 0)) + ' a month', img: mnLook(id)[0], rows: list.map(b => ({ label: b.name || '', small: (b.paid || []).includes(mnMonthKey()) ? 'Paid' : b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', val: mnFmt(mnNum(b.amount)), act: () => mnAction('bill-open', b.id) })) });
   }
   const kind = { goal: 'goals', debt: 'debts', bill: 'bills', inc: 'income', month: 'months' }[act.split('-')[0]];
   if (!kind) return;
@@ -2983,7 +3024,13 @@ async function mnAction(act, id) {
     const mk = mnMonthKey(), now = new Date();
     it.paid = (it.paid || []).filter(m => m >= mnMonthKey(new Date(now.getFullYear() - 1, now.getMonth(), 1)));
     if (it.paid.includes(mk)) it.paid = it.paid.filter(m => m !== mk); else it.paid.push(mk);
-    haptic(12); closeSheet(); return mnSet(kind, list);
+    haptic(12); closeSheet();
+    const saved = mnSet(kind, list), card = document.getElementById('mn-paidcard');
+    if (!card || card.getBoundingClientRect().bottom < 90) {
+      const total = l => l.reduce((a, b) => a + mnNum(b.amount), 0), got = total(list.filter(b => (b.paid || []).includes(mk)));
+      softToast(mnR(got) + ' paid, ' + mnR(total(list) - got) + ' to go');
+    }
+    return saved;
   }
   if (act === 'inc-tog') { it.on = it.on === false; haptic(10); return mnSet(kind, list); }
   const edit = { label: 'Edit', act: () => mnForm(kind, it) };
@@ -4744,7 +4791,7 @@ document.addEventListener('click', e => {
   if (r) { const f = _sheetActs[+r.dataset.sh]; if (f) f(); return; }
   const go = e.target.closest('[data-go]');
   if (go) { const g = go.dataset.go; toTop(); if (GROUPS[g].includes(curView)) { haptic(6); return; } switchView(lastIn[g]); return; }
-  const op = e.target.closest('.add-open');
+  const op = e.target.closest('.add-open:not([data-mn])');
   if (op) { const f = op.nextElementSibling; f.classList.remove('shut'); op.remove(); const i = f.querySelector('input'); if (i) i.focus(); return; }
   const wd = e.target.closest('[data-weekday]');
   if (wd) {
