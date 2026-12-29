@@ -688,7 +688,7 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
 
 /* ═══ NEW LOOK ═════════════════════════════════════════════
    Everything below overrides the older rules above. */
-:root{--sp:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077 20.5%,1.121,1.149 24.3%,1.163 27%,1.154 29.9%,1.129 32.8%,1.051 39.6%,.991,.977 51%,.974 53.8%,.997 69.8%,1.003 76.9%,1);
+:root{--sp:cubic-bezier(.3,1.25,.5,1);
   --ios:cubic-bezier(.32,.72,0,1);--shadow:0 1px 1px rgba(35,36,43,.05),0 14px 28px -16px rgba(35,36,43,.22);--soft:#5F6069;--track:#ECEAE5;}
 html{background:var(--bg);-webkit-text-size-adjust:100%;}
 body{background:transparent;font-size:16px;line-height:1.35;-webkit-tap-highlight-color:transparent;}
@@ -697,7 +697,7 @@ body.sheet-open{overflow:hidden;}
 button{touch-action:manipulation;}
 button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--d);outline-offset:2px;}
 .press{transition:transform .6s var(--sp);}
-.press:active{transform:scale(.96);transition-duration:.14s;}
+.press:active{transform:scale(.975);transition-duration:.14s;}
 
 /* Header: big title that shrinks into a glass bar */
 header{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px 0;text-align:left;}
@@ -705,7 +705,7 @@ header{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18p
 .hd-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 18px;transform-origin:left bottom;transform:scale(calc(1 - var(--s,0)*.12));opacity:calc(1 - var(--s,0));}
 header h1{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.05;margin-top:2px;}
 .hd-kick{font-size:15px;color:var(--soft);font-weight:500;}
-.hd-img{width:76px;height:76px;margin:-10px 0 -6px;transform:translateY(calc(var(--s,0)*26px)) rotate(calc(var(--s,0)*-14deg));}
+.hd-img{width:64px;height:64px;margin:0 0 -4px;transform:translateY(calc(var(--s,0)*26px));}
 .gear-btn{width:40px;height:40px;background:#fff;border:0;color:var(--text);box-shadow:var(--shadow);}
 .streak-badge{background:#FEF3DC;border:0;color:#7A4F00;font-size:14px;padding:8px 13px;}
 .streak-badge .streak-flame{animation:none;filter:none;}
@@ -751,7 +751,7 @@ h2.sec small{font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0;}
 .row{width:100%;border:0;background:#fff;font:inherit;color:inherit;text-align:left;min-height:72px;padding:10px 18px 10px 12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background .35s;}
 .row:active{background:#F1F0EC;transition-duration:.05s;}
 .row img{flex:none;width:50px;height:50px;transition:transform .6s var(--sp);}
-.row:active img{transform:scale(1.14) rotate(-6deg);}
+.row:active img{transform:scale(1.06);}
 .row .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .row .n{font-weight:600;font-size:17px;overflow-wrap:anywhere;}
 .row .s{font-size:14px;color:var(--soft);}
@@ -967,6 +967,21 @@ body[data-view=weekly] #csel-year,body[data-view=monthly] #csel-year{display:non
 .wed-summary span{color:var(--soft)!important;}
 .status-row{border-radius:14px;padding:12px 14px;font-size:14px;}
 @media(min-width:900px){.cal-row{max-width:860px;}}
+
+.soft-toast{position:fixed;z-index:255;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#23242B;color:#fff;border-radius:50px;padding:14px 22px;font-size:16px;font-weight:600;white-space:nowrap;transition:opacity .3s,transform .4s var(--ios);}
+.soft-toast.on{opacity:1;transform:translate(-50%,0);}
+.list .more{justify-content:center;font-weight:600;font-size:16px;min-height:56px;padding:0;}
+.pairs>button{flex:1;max-width:90px;border:0;background:none;padding:0;font:500 14px 'Figtree',system-ui,sans-serif;color:var(--soft);cursor:pointer;}
+.pairs>button b{display:block;font-size:14px;font-weight:600;}
+.pairs{height:auto;}
+
+.perweek{text-align:center;font-size:15px;color:var(--soft);margin-top:8px;}
+.gi .gw{font-size:15px;color:var(--text);margin-top:2px;}
+.week button i.plan{background:#B9B8B3;}
+.week button:disabled{opacity:.55;}
+.daydone{padding:26px 20px 24px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:12px;}
+.daydone img{animation:popIn2 .6s var(--sp);}
+.daydone b{font-size:21px;letter-spacing:-.015em;}.daydone span{font-size:15px;color:var(--soft);}
 </style>
 </head>
 <body>
@@ -2737,7 +2752,7 @@ function mnTotals() {
 // What each bill category looks like
 const MN_LOOK = { Housing: ['house', '#F0718A'], Food: ['bag', '#37B286'], Car: ['car', '#4C7BF0'], Utilities: ['bolt', '#F6B93B'], Insurance: ['shield', '#8E7BEF'], Debt: ['card', '#F0718A'], Subscriptions: ['play', '#8E7BEF'], Personal: ['person', '#5FB4E5'], Giving: ['heart', '#F0718A'], Other: ['box', '#B97A4E'] };
 function mnLook(c) { return MN_LOOK[c] || MN_LOOK.Other; }
-let mnTab = 'overview', mnWho = 'all';
+let mnTab = 'overview', mnWho = 'all', mnAllCats = false;
 function mnR(n) { return fmtMoney(Math.round(n)); }
 // null = rate not known yet; 0 = really 0% interest
 function mnApr(d) { return d.apr == null || d.apr === '' || isNaN(parseFloat(d.apr)) ? null : parseFloat(d.apr); }
@@ -2764,14 +2779,32 @@ function mnGauge(t) {
   return '<svg viewBox="0 0 310 168" aria-hidden="true">' + arc('#ECEAE5', L, 0) + p + '</svg>';
 }
 
+// Next time a bill comes up, in days from today. A bill already checked off
+// this month, or whose day has passed, counts from next month.
+function mnDueIn(b) {
+  const m = /(\d+)/.exec(b.due || ''); if (!m) return null;
+  const n = new Date(), y = n.getFullYear(), mo = n.getMonth(), day = +m[1], at = k => new Date(y, mo + k, Math.min(day, new Date(y, mo + k + 1, 0).getDate()));
+  const today = new Date(y, mo, n.getDate()), first = at(0);
+  const d = first < today || (b.paid || []).includes(mnMonthKey()) ? at(1) : first;
+  return Math.round((d - today) / 864e5);
+}
+function mnNext(bills) {
+  const l = bills.map(b => ({ b, d: mnDueIn(b) })).filter(x => x.d != null && x.d <= 7).sort((a, b) => a.d - b.d || mnNum(b.b.amount) - mnNum(a.b.amount));
+  if (!l.length) return '';
+  const x = l[0], day = x.d === 0 ? 'today' : x.d === 1 ? 'tomorrow' : 'in ' + x.d + ' days', sum = l.reduce((s, i) => s + mnNum(i.b.amount), 0);
+  return '<h2 class="sec">Due next</h2><div class="list"><button class="row" data-mn="bill-open" data-id="' + escHtml(x.b.id) + '">' + mnImg(mnLook(x.b.cat)[0]) + '<span class="t"><span class="n">' + escHtml(x.b.name || '') + '</span><span class="s">Due ' + day + '</span></span><span class="v">' + mnFmt(mnNum(x.b.amount)) + '</span></button>'
+    + (l.length > 1 ? '<button class="row more" data-mn="week-open">' + l.length + ' bills in the next 7 days, ' + mnR(sum) + '</button>' : '') + '</div>';
+}
+
 function mnOverview() {
   const t = mnTotals(), left = t.left - t.goalsNeed, bills = mnGet('bills'), goals = mnGet('goals');
   if (!bills.length && !mnGet('income').length) return '<div class="card sumcard" style="text-align:center">' + mnImg('coins', 96) + '<div style="font-size:21px;font-weight:700;margin:8px 0 4px">Set up your money</div><small>Load your backup, or add your income and bills one at a time.</small><button class="sh-row press go" style="margin:16px 0 0" data-mn="backup">Load a backup</button></div>';
-  let h = '<div class="card gauge"><div class="gauge-top">' + mnGauge(t) + '<div class="gauge-num"><div>' + (left < 0 ? 'Short each month' : 'Left each month') + '</div><b id="mn-left"' + (left < 0 ? ' class="down"' : '') + '>' + mnR(Math.abs(left)) + '</b></div></div>'
+  let h = '<div class="card gauge"><div class="gauge-top">' + mnGauge(t) + '<div class="gauge-num"><div>' + (left < 0 ? 'Short each month' : 'Left each month') + '</div><b id="mn-left"' + (left < 0 ? ' class="down"' : '') + '>' + mnR(Math.abs(left)) + '</b></div></div>' + (left > 0 ? '<div class="perweek">About ' + mnR(left * 12 / 52) + ' a week to spend</div>' : '')
     + '<div class="trio"><div><span style="--k:#4C7BF0">Bills</span><b id="mn-out">' + mnR(t.outAll) + '</b></div><div><span style="--k:#F6B93B">Goals</span><b id="mn-goalsneed">' + mnR(t.goalsNeed) + '</b></div><div><span style="--k:#23242B">Coming in</span><b id="mn-in">' + mnR(t.inAll) + '</b></div></div></div>';
   if (t.left < 0) h += '<div class="say bad">Bills are ' + mnR(-t.left) + ' more than what comes in.</div>';
   else if (left < 0) h += '<div class="say bad">Your goals need ' + mnR(-left) + ' more than you have after bills. Try pushing a date out.</div>';
 
+  h += mnNext(bills);
   h += '<h2 class="sec">Saving for</h2><div class="snap">' + goals.map(g => {
     const target = mnNum(g.target), saved = mnNum(g.saved), pct = target ? Math.max(0, Math.min(100, saved / target * 100)) : 0, ml = mnMonthsLeft(g.by), pay = g.kind === 'payoff';
     const k = pay ? ['#FDE9ED', '#E0546F'] : mnGoalImg(g) === 'shield' ? ['#ECE8FD', '#7A64E8'] : ['#E0F3EB', '#2A9A72'];
@@ -2781,14 +2814,13 @@ function mnOverview() {
 
   const by = {}; bills.forEach(b => { const c = b.cat || 'Other'; by[c] = (by[c] || 0) + mnNum(b.amount); });
   const cats = Object.keys(by).sort((a, b) => by[b] - by[a]), max = by[cats[0]] || 1;
-  if (cats.length) h += '<h2 class="sec">Where it goes</h2><div class="list">' + cats.map(c => '<button class="row" data-mn="cat-open" data-id="' + escHtml(c) + '">' + mnImg(mnLook(c)[0]) + '<span class="t" style="gap:8px"><span style="display:flex;justify-content:space-between"><span class="n">' + escHtml(c) + '</span><span class="v">' + mnR(by[c]) + '</span></span><span class="bar"><i style="width:' + (by[c] / max * 100).toFixed(1) + '%;background:' + mnLook(c)[1] + '"></i></span></span></button>').join('') + '</div>';
+  if (cats.length) h += '<h2 class="sec">Where it goes</h2><div class="list">' + (mnAllCats ? cats : cats.slice(0, 5)).map(c => '<button class="row" data-mn="cat-open" data-id="' + escHtml(c) + '">' + mnImg(mnLook(c)[0]) + '<span class="t" style="gap:8px"><span style="display:flex;justify-content:space-between"><span class="n">' + escHtml(c) + '</span><span class="v">' + mnR(by[c]) + '</span></span><span class="bar"><i style="width:' + (by[c] / max * 100).toFixed(1) + '%;background:' + mnLook(c)[1] + '"></i></span></span></button>').join('') + (cats.length > 5 ? '<button class="row more" data-mn="cats-all">' + (mnAllCats ? 'Show less' : 'Show all ' + cats.length) + '</button>' : '') + '</div>';
 
   const months = mnGet('months').slice().sort((a, b) => String(b.month).localeCompare(String(a.month)));
   h += '<h2 class="sec">How each month went</h2><div class="card sumcard" id="mn-months">';
   if (months.length) {
     const show = months.slice(0, 4).reverse(), mx = Math.max(1, ...show.map(m => Math.max(mnNum(m.in), mnNum(m.out))));
-    h += '<div class="keyline"><span style="--k:#37B286">Came in</span><span style="--k:#4C7BF0">Went out</span></div><div class="pairs" aria-hidden="true">' + show.map(m => '<div><div class="b"><i style="height:' + mnNum(m.in) / mx * 100 + '%"></i><i style="height:' + mnNum(m.out) / mx * 100 + '%"></i></div>' + mnMonthLabel(m.month).slice(0, 3) + '</div>').join('') + '</div>'
-      + '<div style="margin:12px -20px 0">' + months.map(m => { const n = mnNum(m.in) - mnNum(m.out); return '<button class="row" style="padding:10px 20px;min-height:60px" data-mn="month-open" data-id="' + escHtml(m.id) + '"><span class="t"><span class="n">' + mnMonthLabel(m.month) + '</span>' + (m.note ? '<span class="s">' + escHtml(m.note) + '</span>' : '') + '</span><span class="v ' + (n < 0 ? 'down' : 'up') + '">' + (n < 0 ? mnR(-n) + ' over' : mnR(n) + ' ahead') + '</span></button>'; }).join('') + '</div>';
+    h += '<div class="keyline"><span style="--k:#37B286">Came in</span><span style="--k:#4C7BF0">Went out</span></div><div class="pairs">' + show.map(m => { const n = mnNum(m.in) - mnNum(m.out); return '<button class="press" data-mn="month-open" data-id="' + escHtml(m.id) + '"><span class="b"><i style="height:' + mnNum(m.in) / mx * 100 + '%"></i><i style="height:' + mnNum(m.out) / mx * 100 + '%"></i></span>' + mnMonthLabel(m.month).slice(0, 3) + '<b class="' + (n < 0 ? 'down' : 'up') + '">' + (n < 0 ? '-' : '+') + mnR(Math.abs(n)) + '</b></button>'; }).join('') + '</div>';
   } else h += '<small>After each month, add what came in and what went out.</small>';
   h += '<button class="add-open press" data-mn="add-month" style="margin-top:14px">Add a month</button></div>';
   return h + '<button class="add-open press" data-mn="backup" style="margin-top:22px">Backup and restore</button>';
@@ -2817,10 +2849,10 @@ function mnDebts() {
   // Most expensive rate first; unknown rates after, 0% last
   const rank = d => { const a = mnApr(d); return mnNum(d.balance) <= 0 ? -2 : a == null ? .5 : a === 0 ? 0 : a; };
   let h = '<div class="card sumcard"><small>Still owed</small><div class="big" id="mn-debt-total">' + mnR(total) + '</div>' + (known > 0 ? '<div class="say bad" style="margin-top:14px">About ' + mnR(known) + ' a month goes to interest' + (missing ? ', not counting ' + missing + ' with no rate yet' : '') + '.</div>' : '') + '</div><div id="mn-debts">';
-  h += list.length ? list.slice().sort((a, b) => rank(b) - rank(a)).map(d => {
+  h += list.length ? list.slice().sort((a, b) => rank(b) - rank(a)).map((d, ix) => {
     const a = mnApr(d), n = mnPayoffMonths(mnNum(d.balance), mnNum(d.payment), a || 0), c = cost(d), nm = (d.name || '').toLowerCase();
     const when = mnNum(d.balance) <= 0 ? 'Paid off' : n == null ? 'Payment is too low' : (a == null ? 'Done ' + mnAddMonths(n) + ' or later' : 'Done ' + mnAddMonths(n));
-    const bg = mnNum(d.balance) <= 0 || a === 0 ? '#E0F3EB' : a == null ? '#F3F2EF' : a >= 15 ? '#FDEBEE' : '#FEF3DC';
+    const bg = mnNum(d.balance) <= 0 || a === 0 ? '#E0F3EB' : ix === 0 && a >= 15 ? '#FDEBEE' : '#F3F2EF';
     const img = /car|auto|truck/.test(nm) && !/card/.test(nm) ? 'car' : /student|school/.test(nm) ? 'target' : /vivint|security/.test(nm) ? 'shield' : 'card';
     return '<button class="debt card press" data-mn="debt-open" data-id="' + escHtml(d.id) + '"><span class="r">' + mnImg(img, 58) + '<span class="t"><b>' + escHtml(d.name || '') + '</b><span>' + mnFmt(mnNum(d.payment)) + ' a month' + (a == null ? '' : ', ' + a + '%') + '</span></span><span class="v">' + mnR(mnNum(d.balance)) + '</span></span><span class="f" style="background:' + bg + '"><span>' + (a == null ? 'Rate not added' : a === 0 ? 'No interest' : mnR(c) + ' a month interest') + '</span><span>' + when + '</span></span></button>';
   }).join('') : '<div class="empty">No debts added.</div>';
@@ -2830,7 +2862,7 @@ function mnDebts() {
 function mnIncome() {
   const t = mnTotals(), left = t.left - t.goalsNeed, list = mnGet('income').slice().sort((a, b) => mnNum(b.amount) - mnNum(a.amount)), pd = t.inAll ? t.inDK / t.inAll * 100 : 50;
   return '<div class="card sumcard"><small>Coming in each month</small><div class="big" id="mn-inc-total">' + mnR(t.inAll) + '</div><div class="bar fat" style="display:flex;gap:3px"><i style="width:' + pd + '%;background:#4C7BF0"></i><i style="width:' + (100 - pd) + '%;background:#F0718A"></i></div><div class="r" style="margin-top:10px;font-size:15px"><span class="whotag dk">Daniel ' + mnR(t.inDK) + '</span><span class="whotag ck">Chardae ' + mnR(t.inCK) + '</span></div><div class="say' + (left < 0 ? ' bad' : '') + '" style="margin-top:14px" id="mn-whatif">' + mnR(Math.abs(left)) + (left < 0 ? ' short' : ' left') + ' after bills and goals.</div></div>'
-    + '<div class="list" id="mn-income">' + (list.length ? list.map(i => '<div class="row' + (i.on === false ? ' off' : '') + '" style="padding-left:20px" role="button" tabindex="0" data-mn="inc-open" data-id="' + escHtml(i.id) + '"><span class="t"><span class="n">' + escHtml(i.name || '') + '</span><span class="s">' + mnWhoTag(i.who === 'ck' ? 'ck' : 'dk') + (i.note ? ' ' + escHtml(i.note) : '') + '</span></span><span class="v">' + mnR(mnNum(i.amount)) + '</span><button class="sw" role="switch" aria-checked="' + (i.on !== false) + '" aria-label="Count ' + escHtml(i.name || '') + '" data-mn="inc-tog" data-id="' + escHtml(i.id) + '"><i></i></button></div>').join('') : '<div class="empty">No income yet.</div>') + '</div>'
+    + '<div class="list" id="mn-income">' + (list.length ? list.map(i => '<div class="row' + (i.on === false ? ' off' : '') + '" style="padding-left:20px" role="button" tabindex="0" data-mn="inc-open" data-id="' + escHtml(i.id) + '"><span class="t"><span class="n">' + escHtml(i.name || '') + '</span><span class="s">' + mnWhoTag(i.who === 'ck' ? 'ck' : 'dk') + '' + '</span></span><span class="v">' + mnR(mnNum(i.amount)) + '</span><button class="sw" role="switch" aria-checked="' + (i.on !== false) + '" aria-label="Count ' + escHtml(i.name || '') + '" data-mn="inc-tog" data-id="' + escHtml(i.id) + '"><i></i></button></div>').join('') : '<div class="empty">No income yet.</div>') + '</div>'
     + '<button class="add-open press" data-mn="add-income">Add income</button><div class="today-hint" style="margin-top:14px">Turn one off to see what a month without it looks like.</div>';
 }
 
@@ -2895,10 +2927,15 @@ async function mnAction(act, id) {
   const adds = { 'add-goal': 'goals', 'add-bill': 'bills', 'add-debt': 'debts', 'add-income': 'income', 'add-month': 'months' };
   if (adds[act]) return mnForm(adds[act]);
   if (act === 'who') { haptic(6); mnWho = id; return renderMoney(); }
+  if (act === 'cats-all') { mnAllCats = !mnAllCats; return renderMoney(); }
   if (act === 'import') return mnImport();
   if (act === 'export') return mnExport();
   if (act === 'backup') return openSheet({ title: 'Backup and restore', sub: 'Loading a backup replaces what is on this tab.', img: 'box',
     html: '<label class="sh-f"><span>Paste a backup here</span><textarea id="mn-json" spellcheck="false" autocapitalize="off"></textarea></label>', rows: [{ label: 'Load this backup', go: true, act: mnImport }, { label: 'Copy my backup', act: mnExport }] });
+  if (act === 'week-open') {
+    const l = mnGet('bills').map(b => ({ b, d: mnDueIn(b) })).filter(x => x.d != null && x.d <= 7).sort((a, b) => a.d - b.d);
+    return openSheet({ title: 'Next 7 days', img: 'coins', sub: mnFmt(l.reduce((s, x) => s + mnNum(x.b.amount), 0)) + ' in all', rows: l.map(x => ({ label: x.b.name || '', small: x.d === 0 ? 'Today' : x.d === 1 ? 'Tomorrow' : 'In ' + x.d + ' days', val: mnFmt(mnNum(x.b.amount)), act: () => mnAction('bill-open', x.b.id) })) });
+  }
   if (act === 'cat-open') {
     const list = mnGet('bills').filter(b => (b.cat || 'Other') === id).sort((a, b) => mnNum(b.amount) - mnNum(a.amount));
     return openSheet({ title: id, sub: mnFmt(list.reduce((s, b) => s + mnNum(b.amount), 0)) + ' a month', img: mnLook(id)[0], rows: list.map(b => ({ label: b.name || '', small: b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', val: mnFmt(mnNum(b.amount)), act: () => mnAction('bill-open', b.id) })) });
@@ -2928,8 +2965,8 @@ async function mnAction(act, id) {
     const p = (it.paid || []).includes(mnMonthKey());
     return openSheet({ title: it.name, img: mnLook(it.cat)[0], sub: [mnFmt(mnNum(it.amount)), it.method ? 'paid with ' + it.method : '', it.note || ''].filter(Boolean).join(', '), rows: [{ label: p ? 'Mark as not paid' : 'Mark as paid', on: true, act: () => mnAction('bill-paid', id) }, edit, mnDel(kind, id, it.name)] });
   }
-  if (act === 'inc-open') return openSheet({ title: it.name, img: 'coins', sub: mnFmt(mnNum(it.amount)) + ' a month', rows: [edit, mnDel(kind, id, it.name)] });
-  if (act === 'month-open') return openSheet({ title: mnMonthLabel(it.month), img: 'coins', sub: mnFmt(mnNum(it.in)) + ' in, ' + mnFmt(mnNum(it.out)) + ' out', rows: [edit, mnDel(kind, id, mnMonthLabel(it.month))] });
+  if (act === 'inc-open') return openSheet({ title: it.name, img: 'coins', sub: mnFmt(mnNum(it.amount)) + ' a month' + (it.note ? '. ' + it.note : ''), rows: [edit, mnDel(kind, id, it.name)] });
+  if (act === 'month-open') return openSheet({ title: mnMonthLabel(it.month), img: 'coins', sub: mnFmt(mnNum(it.in)) + ' in, ' + mnFmt(mnNum(it.out)) + ' out' + (it.note ? '. ' + it.note : ''), rows: [edit, mnDel(kind, id, mnMonthLabel(it.month))] });
 }
 
 async function mnImport() {
@@ -3095,10 +3132,10 @@ function buildList(goals, period, yr, sub, who) {
     const act = (name, label, extra) => '<button data-label="'+label+'" '+name+'="'+g.id+'" data-period="'+period+'" data-yr="'+yr+'" data-sub="'+subStr+'" data-who="'+who+'"'+(extra||'')+'></button>';
     return '<div class="gi '+cls+(isDone?' done':'')+(isHalf?' half':'')+(isStart?' started':'')+'" role="button" tabindex="0">'
       + '<svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" stroke="#E8E6E0"></circle>'+(frac>0?'<circle cx="22" cy="22" r="18" stroke="'+col+'" stroke-linecap="round" stroke-dasharray="'+(frac*113.1).toFixed(1)+' 200" transform="rotate(-90 22 22)"></circle>':'')+'</svg>'
-      + '<div style="flex:1;min-width:0;"><div class="gt">'+escHtml(g.text)+'</div><div class="gs">'+(isDone?'Done':isHalf?'Halfway':isStart?'Started':'Not started')+(earnedPts>0?', '+earnedPts+(earnedPts===1?' point':' points'):'')+(g.carried?', carried over':'')+'</div></div>'
+      + '<div style="flex:1;min-width:0;"><div class="gt">'+escHtml(g.text)+'</div>'+(g.why?'<div class="gw">So I can '+escHtml(g.why)+'</div>':'')+'<div class="gs">'+(isDone?'Done':isHalf?'Halfway':isStart?'Started':'Not started')+(earnedPts>0?', '+earnedPts+(earnedPts===1?' point':' points'):'')+(g.carried?', carried over':'')+'</div></div>'
       + '<svg class="chev i" viewBox="0 0 9 16" aria-hidden="true"><path d="M1.5 1.5 7.500 8l-6 6.500"></path></svg>'
       + '<div class="hid">' + opt('done','Done',max,isDone) + opt('halfway','Halfway',Math.round(max*0.5),isHalf) + opt('started','Started',1,isStart)
-      + act('data-goal-edit','Edit') + (period==='weekly' && !isDone ? act('data-week-move','Move to next week') : '')
+      + act('data-goal-edit','Edit') + act('data-goal-why', g.why ? 'Change your why' : 'Add your why') + (period==='weekly' && !isDone ? act('data-week-move','Move to next week') : '')
       + '<button class="gdel" data-bad data-label="Delete" data-del="'+g.id+'" data-period="'+period+'" data-yr="'+yr+'" data-sub="'+subStr+'" data-who="'+who+'"></button></div>'
       + '</div>';
   }).join('');
@@ -3504,15 +3541,17 @@ async function toggleTodayItem(id) {
   await incTodayDone(1);
   const { hitMilestone } = await bumpStreak();
   render();
-  doBurst();
-  showUndoToast('✓ Done. Tap undo if wrong.');
+  if (!getTodayList(date).length) doBurst();
+  showUndoToast('Done');
   if (hitMilestone) setTimeout(() => showStreakCelebration(hitMilestone), 600);
 }
 async function delTodayItem(id, dateOverride) {
   const date = dateOverride || todayISO();
+  const gone = getTodayList(date).find(x => x.id === id);
   const list = getTodayList(date).filter(x => x.id !== id);
   setTodayListData(date, list);
   render();
+  if (gone) { lastDeleted = { kind: 'today', date, item: gone }; showUndoToast('Deleted'); }
   await persistToday(date);
 }
 async function editTodayItem(id, dateOverride) {
@@ -3629,7 +3668,8 @@ function renderToday() {
     return (a.text||'').localeCompare(b.text||'');
   });
   let html = '';
-  if (!sorted.length) {
+  if (!sorted.length && done > 0) html = dayDoneCard(done);
+  else if (!sorted.length) {
     html = '<div class="empty" style="text-align:center;color:var(--muted);font-style:italic;padding:1rem 0;">Nothing yet. What\'s the goal today?</div>';
   } else {
     sorted.forEach(it => {
@@ -3997,7 +4037,6 @@ async function toggleWedItem(catId, itemId) {
   setG('wedding', null, catId, null, items);
   render();
   await persistKey(skey('wedding', null, catId, null));
-  if (it.done) doBurst();
 }
 
 async function addWedItem() {
@@ -4115,7 +4154,6 @@ async function toggleHomeItem(catId, itemId) {
   setG('home', null, catId, null, items);
   render();
   await persistKey(skey('home', null, catId, null));
-  if (it.done) doBurst();
 }
 
 async function addHomeItem() {
@@ -4183,7 +4221,7 @@ async function setStatus(period, yr, sub, who, id, newStatus) {
   haptic(g.status === 'done' ? 18 : g.status ? 10 : 6);
   if (g.status) pulseGoalById(id);
   await persistKey(skey(period, yr, sub, who));
-  if (g.status === 'done') showWin(who, g);
+  if (g.status === 'done') { if (period === 'yearly') showWin(who, g); else softToast('Done. +' + g.pts + ' points'); }
 }
 
 // ─── ADD GOAL ────────────────────────────────────────────
@@ -4733,13 +4771,39 @@ document.addEventListener('keydown', e => { const t = e.target.closest && e.targ
 function markWeek() {
   const el = document.getElementById('week-strip'); if (!el) return;
   const sel = document.getElementById('today-add-day'), now = todayISO();
-  el.innerHTML = weekDates().slice(0, 7).map(w => '<button class="press' + (w.iso === now ? ' now' : w.iso === sel.value ? ' on' : '') + '" data-weekday="' + w.iso + '" aria-label="' + escHtml(w.full) + '"' + (w.iso < now ? ' disabled' : '') + '><span>' + escHtml(w.short.slice(0, 1)) + '</span><b>' + (+w.iso.slice(8)) + '</b><i' + (getTodayList(w.iso).length ? ' class="dot"' : '') + '></i></button>').join('');
+  el.innerHTML = weekDates().slice(0, 7).map(w => '<button class="press' + (w.iso === now ? ' now' : w.iso === sel.value ? ' on' : '') + '" data-weekday="' + w.iso + '" aria-label="' + escHtml(w.full) + '"' + (w.iso < now ? ' disabled' : '') + '><span>' + escHtml(w.short.slice(0, 1)) + '</span><b>' + (+w.iso.slice(8)) + '</b><i' + (w.iso <= now && getTodayDoneCount(w.iso) ? ' class="dot"' : getTodayList(w.iso).length ? ' class="plan"' : '') + '></i></button>').join('');
 }
 
 document.querySelectorAll('#view-weekly .add-form,#view-monthly .add-form,#view-yearly .add-form,#home-add-form,#wed-add-form').forEach(f => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'add-open press';
   const l = (f.querySelector('.abtn') || {}).textContent || 'Add';
   b.textContent = l.replace(/^\+\s*/, ''); f.classList.add('shut'); f.before(b);
+});
+
+function softToast(msg) {
+  let t = document.getElementById('soft-toast');
+  if (!t) { t = document.createElement('div'); t.id = 'soft-toast'; t.className = 'soft-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); void t.offsetWidth; }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+// Shown on Today once every goal is finished
+function dayDoneCard(done) {
+  const s = getStreak(getMe()).current;
+  return '<div class="card daydone"><img src="icons/check.webp" alt="" width="104" height="104"><b>That\'s everything for today</b><span>' + done + (done === 1 ? ' goal' : ' goals') + ' finished' + (s > 1 ? ', ' + s + ' days in a row' : '') + '</span></div>';
+}
+// The reason behind a goal
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-goal-why]'); if (!b) return;
+  const d = b.dataset, sub = d.sub === 'null' ? null : +d.sub, find = () => { const l = getG(d.period, +d.yr, sub, d.who); return [l, l.find(x => x.id === d.goalWhy)]; };
+  const g = find()[1]; if (!g) return;
+  openSheet({ title: g.text, sub: 'Why does this one matter?', img: 'heart',
+    html: '<label class="sh-f"><span>So I can...</span><input data-f="why" type="text" maxlength="80" placeholder="have more energy" value="' + escHtml(g.why || '') + '"></label>',
+    rows: [{ label: 'Save', go: true, act: async () => {
+      const v = document.querySelector('#sh-b [data-f="why"]').value.trim().replace(/^so i can\s*/i, ''), f = find();
+      closeSheet(); if (!f[1]) return;
+      if (v) f[1].why = v; else delete f[1].why;
+      setG(d.period, +d.yr, sub, d.who, f[0]); render(); await persistKey(skey(d.period, +d.yr, sub, d.who));
+    } }] });
 });
 
 // ─── EVENT DELEGATION ────────────────────────────────────
