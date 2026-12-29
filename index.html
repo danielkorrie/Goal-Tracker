@@ -684,6 +684,61 @@ header p{color:var(--muted);font-size:0.8rem;margin-top:0.25rem;font-weight:500;
 /* Inputs across the app should feel like cream paper */
 input,select,textarea{background:var(--card);color:var(--text);border-color:var(--border);}
 .bud-add-row input,.bud-add-row select,.modal input,.modal textarea,.csel{background:var(--card);color:var(--text);border-color:var(--border);}
+
+/* ─── MONEY TAB ─────────────────────────────────────────── */
+.mn-hero{background:linear-gradient(135deg,#2f6b53,#6B7E5E);border-radius:18px;padding:1.1rem;color:#fff;text-align:center;margin-bottom:0.9rem;}
+.mn-hero h2{font-family:'Fraunces',serif;font-size:1.3rem;letter-spacing:1px;margin:0 0 0.2rem;}
+.mn-hero .mn-month{font-size:0.75rem;opacity:0.85;margin-bottom:0.5rem;}
+.mn-big{font-family:'Fraunces',serif;font-size:2.2rem;line-height:1.1;}
+.mn-big.neg{color:#ffd2c4;}
+.mn-big-lbl{font-size:0.72rem;opacity:0.85;margin-bottom:0.7rem;}
+.mn-trio{display:flex;gap:0.4rem;}
+.mn-trio > div{flex:1;background:rgba(255,255,255,0.14);border-radius:10px;padding:0.45rem 0.3rem;}
+.mn-trio .n{font-family:'Fraunces',serif;font-size:1.05rem;}
+.mn-trio .l{font-size:0.62rem;opacity:0.85;text-transform:uppercase;letter-spacing:0.5px;}
+.mn-sec{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:0.8rem;overflow:hidden;}
+.mn-sec-hdr{padding:0.6rem 0.85rem;background:var(--card2);font-family:'Fraunces',serif;letter-spacing:1px;font-size:1rem;display:flex;justify-content:space-between;align-items:center;color:var(--text);}
+.mn-sec-hdr small{font-family:'Inter',sans-serif;font-size:0.72rem;color:var(--muted);letter-spacing:0;}
+.mn-sec-body{padding:0.55rem 0.75rem;}
+.mn-note{font-size:0.74rem;color:var(--muted);margin:0.1rem 0 0.5rem;}
+.mn-row{display:flex;align-items:center;gap:0.45rem;padding:0.42rem 0;border-bottom:1px dashed var(--border);font-size:0.8rem;}
+.mn-row:last-child{border-bottom:none;}
+.mn-row .nm{flex:1;min-width:0;}
+.mn-row .nm .sub{display:block;font-size:0.66rem;color:var(--muted);}
+.mn-row .amt{font-weight:700;white-space:nowrap;}
+.mn-row.off{opacity:0.45;}
+.mn-row.paid .nm{text-decoration:line-through;color:var(--muted);}
+.mn-who{font-size:0.6rem;font-weight:800;border-radius:50px;padding:0.1rem 0.45rem;white-space:nowrap;}
+.mn-who.dk{background:#C65D3C22;color:var(--d);}
+.mn-who.ck{background:#6B7E5E26;color:var(--c);}
+.mn-who.both{background:#B8893026;color:var(--gold);}
+.mn-ico{background:none;border:none;cursor:pointer;font-size:0.85rem;padding:0 0.15rem;color:var(--muted);}
+.mn-ico:hover{color:var(--text);}
+.mn-chk{width:18px;height:18px;border-radius:5px;border:2px solid var(--border);background:var(--card);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#fff;}
+.mn-chk.on{background:var(--c);border-color:var(--c);}
+.mn-tog{border:1px solid var(--border);background:var(--card2);border-radius:50px;font-size:0.65rem;font-weight:700;padding:0.15rem 0.5rem;cursor:pointer;color:var(--muted);}
+.mn-tog.on{background:var(--c);border-color:var(--c);color:#fff;}
+.mn-cat{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin:0.55rem 0 0.1rem;display:flex;justify-content:space-between;}
+.mn-goal{border:1px solid var(--border);border-radius:12px;padding:0.6rem 0.7rem;margin-bottom:0.5rem;background:var(--card2);}
+.mn-goal-top{display:flex;justify-content:space-between;align-items:center;gap:0.4rem;font-size:0.85rem;font-weight:700;}
+.mn-goal-nums{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin:0.3rem 0;}
+.mn-goal .prog-fill{background:linear-gradient(90deg,#B88930,#C65D3C);}
+.mn-goal.done .prog-fill{background:var(--c);}
+.mn-goal-need{font-size:0.74rem;margin-top:0.35rem;}
+.mn-goal-need b{color:var(--d);}
+.mn-goal-btns{display:flex;gap:0.3rem;margin-top:0.45rem;}
+.mn-goal-btns button{flex:1;font-size:0.7rem;padding:0.3rem;border-radius:7px;border:1px solid var(--border);background:var(--card);cursor:pointer;color:var(--text);font-weight:600;}
+.mn-form{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.55rem;padding-top:0.55rem;border-top:1px dashed var(--border);}
+.mn-form input,.mn-form select{flex:1 1 30%;min-width:0;padding:0.42rem 0.5rem;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:0.78rem;font-family:'Inter',sans-serif;}
+.mn-form input.wide{flex:1 1 100%;}
+.mn-form .abtn{flex:1 1 100%;}
+.mn-split{display:flex;gap:0.4rem;margin-bottom:0.5rem;}
+.mn-split div{flex:1;border:1px solid var(--border);border-radius:10px;padding:0.4rem;text-align:center;font-size:0.68rem;color:var(--muted);}
+.mn-split b{display:block;font-family:'Fraunces',serif;font-size:1rem;color:var(--text);}
+.mn-warn{background:#C65D3C14;border-left:3px solid var(--d);border-radius:8px;padding:0.45rem 0.6rem;font-size:0.74rem;margin-bottom:0.5rem;}
+.mn-good{background:#6B7E5E1c;border-left:3px solid var(--c);border-radius:8px;padding:0.45rem 0.6rem;font-size:0.74rem;margin-bottom:0.5rem;}
+.mn-setup textarea{width:100%;min-height:90px;border-radius:8px;border:1px solid var(--border);padding:0.5rem;font-size:0.7rem;font-family:monospace;background:var(--card);color:var(--text);box-sizing:border-box;}
+.mn-setup .mn-goal-btns button{flex:1;}
 </style>
 </head>
 <body>
@@ -718,6 +773,7 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
   <button class="tab" data-view="yearly">🎯 Yearly</button>
   <button class="tab" data-view="meals">🍽️ Meals</button>
   <button class="tab home" data-view="home">🏠 Home</button>
+  <button class="tab" data-view="money">💰 Money</button>
   <button class="tab wedding" data-view="wedding">💍 Wedding</button>
   <button class="tab" data-view="scoreboard">🏆 Scoreboard</button>
 </div>
@@ -1068,6 +1124,103 @@ input,select,textarea{background:var(--card);color:var(--text);border-color:var(
   </div>
 
   <!-- WEDDING VIEW -->
+
+  <div class="view" id="view-money">
+    <div class="mn-hero">
+      <h2>💰 Our Money</h2>
+      <div class="mn-month" id="mn-month-lbl"></div>
+      <div class="mn-big" id="mn-left">$0</div>
+      <div class="mn-big-lbl">left over each month</div>
+      <div class="mn-trio">
+        <div><div class="n" id="mn-in">$0</div><div class="l">Money in</div></div>
+        <div><div class="n" id="mn-out">$0</div><div class="l">Bills</div></div>
+        <div><div class="n" id="mn-goalsneed">$0</div><div class="l">Goals need</div></div>
+      </div>
+    </div>
+
+    <div id="mn-alert"></div>
+
+    <!-- GOALS -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>🎯 Money Goals</span><small id="mn-goal-cnt"></small></div>
+      <div class="mn-sec-body">
+        <div id="mn-goals"></div>
+        <div class="mn-form">
+          <input id="mn-g-name" class="wide" placeholder="Goal (e.g., Emergency fund)" />
+          <input id="mn-g-target" type="number" inputmode="decimal" placeholder="Target $" />
+          <input id="mn-g-saved" type="number" inputmode="decimal" placeholder="Saved so far $" />
+          <input id="mn-g-by" type="month" title="Reach it by" />
+          <select id="mn-g-kind"><option value="save">Saving up</option><option value="payoff">Paying off</option></select>
+          <button class="abtn abtn-g" data-mn="add-goal">+ Add Goal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEBTS -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>💳 Debt Payoff</span><small id="mn-debt-total"></small></div>
+      <div class="mn-sec-body">
+        <div class="mn-note">Payoff dates assume you keep paying the same amount each month. Add the APR for a closer estimate.</div>
+        <div id="mn-debts"></div>
+        <div class="mn-form">
+          <input id="mn-d-name" placeholder="Card or loan" />
+          <input id="mn-d-bal" type="number" inputmode="decimal" placeholder="Balance $" />
+          <input id="mn-d-pay" type="number" inputmode="decimal" placeholder="Monthly payment $" />
+          <input id="mn-d-apr" type="number" inputmode="decimal" placeholder="APR % (optional)" />
+          <button class="abtn abtn-g" data-mn="add-debt">+ Add Debt</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BILLS -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>🧾 Monthly Bills</span><small id="mn-bill-paid"></small></div>
+      <div class="mn-sec-body">
+        <div class="mn-split" id="mn-bill-split"></div>
+        <div class="mn-note">Tap the box when a bill is paid this month. Checks reset each new month.</div>
+        <div id="mn-bills"></div>
+        <div class="mn-form">
+          <input id="mn-b-name" placeholder="Bill" />
+          <input id="mn-b-amt" type="number" inputmode="decimal" placeholder="Amount $" />
+          <select id="mn-b-cat"></select>
+          <select id="mn-b-who"><option value="both">DK and CK</option><option value="dk">DK</option><option value="ck">CK</option></select>
+          <input id="mn-b-due" placeholder="Due (e.g., 7th)" />
+          <input id="mn-b-method" placeholder="Paid with" />
+          <button class="abtn abtn-g" data-mn="add-bill">+ Add Bill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="mn-sec">
+      <div class="mn-sec-hdr"><span>💵 Monthly Income</span><small id="mn-inc-total"></small></div>
+      <div class="mn-sec-body">
+        <div class="mn-split" id="mn-inc-split"></div>
+        <div class="mn-note">Turn a source off to see "what if" without deleting it.</div>
+        <div id="mn-income"></div>
+        <div class="mn-form">
+          <input id="mn-i-name" placeholder="Source (e.g., Amazon)" />
+          <input id="mn-i-amt" type="number" inputmode="decimal" placeholder="Per month $" />
+          <select id="mn-i-who"><option value="dk">DK</option><option value="ck">CK</option></select>
+          <button class="abtn abtn-g" data-mn="add-income">+ Add Income</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETUP -->
+    <div class="mn-sec mn-setup">
+      <div class="mn-sec-hdr"><span>⚙️ Import / Export</span><small>backup</small></div>
+      <div class="mn-sec-body">
+        <div class="mn-note">Paste a money backup to load it, or copy yours out. Importing replaces the bills, income, goals and debts on this tab.</div>
+        <textarea id="mn-json" spellcheck="false" placeholder='{"bills":[...],"income":[...],"goals":[...],"debts":[...]}'></textarea>
+        <div class="mn-goal-btns">
+          <button data-mn="import">Import</button>
+          <button data-mn="export">Copy backup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="view" id="view-wedding">
     <div class="wedding-hero">
       <h2>💍 The Big Day</h2>
@@ -1544,6 +1697,7 @@ function skey(period, yr, sub, who) {
   if (period === 'meals')   return STORAGE_PREFIX + 'meals-' + sub; // sub='library' or 'week-YYYY-Www'
   if (period === 'weekly-tpl')    return STORAGE_PREFIX + 'wt-' + who;                                  // who = daniel|chardae|together
   if (period === 'weekly-tpl-mk') return STORAGE_PREFIX + 'wt-seeded-' + yr + '-' + sub + '-' + who;    // sub = weekNum
+  if (period === 'money')         return STORAGE_PREFIX + 'money-' + sub;                               // sub = bills|income|goals|debts
   if (period === 'home')          return STORAGE_PREFIX + 'home-' + sub;                                // sub = catId
   if (period === 'streak')        return STORAGE_PREFIX + 'streak-' + who;                              // who = daniel|chardae
   if (period === 'today-done')    return STORAGE_PREFIX + 'tdone-' + sub + '-' + who;                   // sub = ISO date, who = me
@@ -2378,9 +2532,327 @@ function yearlyGoalPts(yr, who) {
 function grandTotal(yr, who) { return weeklyPtsYear(yr, who) + monthlyPtsYear(yr, who) + yearlyGoalPts(yr, who); }
 
 // ─── RENDER ──────────────────────────────────────────────
+// ─── MONEY TAB ──────────────────────────────────────────
+// Data lives in the same DATA/persistKey store as everything else, so it
+// syncs through Firebase between both phones. No numbers are kept in this
+// file: the repo is public, and the household data stays in the locked DB.
+const MN_CATS = ['Housing','Food','Car','Utilities','Insurance','Debt','Subscriptions','Personal','Giving','Other'];
+const MN_WHO = { dk: 'DK', ck: 'CK', both: 'DK and CK' };
+
+function mnKey(kind) { return skey('money', null, kind, null); }
+function mnGet(kind) { return getG('money', null, kind, null); }
+async function mnSet(kind, list) {
+  setG('money', null, kind, null, list);
+  render();
+  await persistKey(mnKey(kind));
+}
+function mnMonthKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function mnNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+function mnFmt(n) { return fmtMoney(Math.round(n * 100) / 100); }
+function mnWhoChip(w) { w = MN_WHO[w] ? w : 'both'; return '<span class="mn-who ' + w + '">' + MN_WHO[w] + '</span>'; }
+
+function mnMonthsLeft(by) {
+  if (!by) return null;
+  const p = String(by).split('-');
+  const y = +p[0], m = +p[1];
+  if (!y || !m) return null;
+  const now = new Date();
+  return Math.max(1, (y - now.getFullYear()) * 12 + (m - (now.getMonth() + 1)) + 1);
+}
+function mnMonthLabel(ym) {
+  const p = String(ym || '').split('-');
+  if (p.length < 2) return '';
+  return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+// Months to pay off a balance at a fixed payment; null if it never pays off.
+function mnPayoffMonths(bal, pay, apr) {
+  if (bal <= 0) return 0;
+  if (pay <= 0) return null;
+  const r = (apr || 0) / 1200;
+  if (!r) return Math.ceil(bal / pay);
+  if (pay <= bal * r) return null;
+  return Math.ceil(-Math.log(1 - r * bal / pay) / Math.log(1 + r));
+}
+function mnAddMonths(n) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n - 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+}
+
+function mnTotals() {
+  const income = mnGet('income'), bills = mnGet('bills'), goals = mnGet('goals');
+  const t = { inDK: 0, inCK: 0, outDK: 0, outCK: 0, outBoth: 0, goalsNeed: 0 };
+  income.forEach(i => { if (i.on === false) return; if (i.who === 'ck') t.inCK += mnNum(i.amount); else t.inDK += mnNum(i.amount); });
+  bills.forEach(b => {
+    const a = mnNum(b.amount);
+    if (b.who === 'dk') t.outDK += a; else if (b.who === 'ck') t.outCK += a; else t.outBoth += a;
+  });
+  goals.forEach(g => {
+    const rem = mnNum(g.target) - mnNum(g.saved);
+    const ml = mnMonthsLeft(g.by);
+    if (rem > 0 && ml) t.goalsNeed += rem / ml;
+  });
+  t.inAll = t.inDK + t.inCK;
+  t.outAll = t.outDK + t.outCK + t.outBoth;
+  t.left = t.inAll - t.outAll;
+  return t;
+}
+
+function renderMoney() {
+  const t = mnTotals();
+  const mk = mnMonthKey();
+  document.getElementById('mn-month-lbl').textContent = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) + ' · monthly plan';
+  const leftEl = document.getElementById('mn-left');
+  leftEl.textContent = mnFmt(t.left);
+  leftEl.classList.toggle('neg', t.left < 0);
+  document.getElementById('mn-in').textContent = mnFmt(t.inAll);
+  document.getElementById('mn-out').textContent = mnFmt(t.outAll);
+  document.getElementById('mn-goalsneed').textContent = mnFmt(t.goalsNeed);
+
+  const alert = document.getElementById('mn-alert');
+  if (!mnGet('bills').length && !mnGet('income').length) {
+    alert.innerHTML = '<div class="mn-good">Start by adding your income and bills below, or paste a backup in Import / Export.</div>';
+  } else if (t.left < 0) {
+    alert.innerHTML = '<div class="mn-warn">Bills are ' + mnFmt(-t.left) + ' more than income this month.</div>';
+  } else if (t.goalsNeed > t.left) {
+    alert.innerHTML = '<div class="mn-warn">Your goals need ' + mnFmt(t.goalsNeed) + ' a month, but only ' + mnFmt(t.left) + ' is left after bills. Push a date out or lower a target.</div>';
+  } else if (t.goalsNeed > 0) {
+    alert.innerHTML = '<div class="mn-good">Goals are on track: ' + mnFmt(t.goalsNeed) + ' a month covers them, leaving ' + mnFmt(t.left - t.goalsNeed) + ' for everything else.</div>';
+  } else alert.innerHTML = '';
+
+  // Goals
+  const goals = mnGet('goals');
+  document.getElementById('mn-goal-cnt').textContent = goals.length ? goals.filter(g => mnNum(g.saved) >= mnNum(g.target)).length + ' of ' + goals.length + ' reached' : '';
+  document.getElementById('mn-goals').innerHTML = goals.length ? goals.map(g => {
+    const target = mnNum(g.target), saved = mnNum(g.saved);
+    const pct = target ? Math.max(0, Math.min(100, Math.round(saved / target * 100))) : 0;
+    const done = target > 0 && saved >= target;
+    const ml = mnMonthsLeft(g.by);
+    const verb = g.kind === 'payoff' ? 'paid' : 'saved';
+    let need = '';
+    if (done) need = '🎉 Reached!';
+    else if (ml) need = 'Put in <b>' + mnFmt((target - saved) / ml) + '/mo</b> for ' + ml + ' month' + (ml > 1 ? 's' : '') + ' to reach it by ' + mnMonthLabel(g.by) + '.';
+    else need = 'Add a "reach it by" month to see the monthly amount.';
+    return '<div class="mn-goal' + (done ? ' done' : '') + '">'
+      + '<div class="mn-goal-top"><span>' + (g.kind === 'payoff' ? '💳 ' : '🏦 ') + escHtml(g.name || '') + '</span><span>' + pct + '%</span></div>'
+      + '<div class="mn-goal-nums"><span>' + mnFmt(saved) + ' ' + verb + '</span><span>of ' + mnFmt(target) + '</span></div>'
+      + '<div class="prog-bar"><div class="prog-fill" style="width:' + pct + '%"></div></div>'
+      + '<div class="mn-goal-need">' + need + '</div>'
+      + '<div class="mn-goal-btns"><button data-mn="goal-add" data-id="' + g.id + '">+ Add money</button>'
+      + '<button data-mn="goal-edit" data-id="' + g.id + '">✏️ Edit</button>'
+      + '<button data-mn="goal-del" data-id="' + g.id + '">✕</button></div>'
+      + '</div>';
+  }).join('') : '<div class="empty">No goals yet. Add one below.</div>';
+
+  // Debts
+  const debts = mnGet('debts');
+  const debtTotal = debts.reduce((s, d) => s + mnNum(d.balance), 0);
+  document.getElementById('mn-debt-total').textContent = debts.length ? mnFmt(debtTotal) + ' total' : '';
+  document.getElementById('mn-debts').innerHTML = debts.length ? debts.map(d => {
+    const n = mnPayoffMonths(mnNum(d.balance), mnNum(d.payment), mnNum(d.apr));
+    const when = mnNum(d.balance) <= 0 ? '🎉 Paid off' : n == null ? 'Payment too low to pay it off' : 'Paid off ' + mnAddMonths(n) + ' (' + n + ' mo)';
+    return '<div class="mn-row">'
+      + '<span class="nm">' + escHtml(d.name || '') + '<span class="sub">' + mnFmt(mnNum(d.payment)) + '/mo' + (mnNum(d.apr) ? ' · ' + mnNum(d.apr) + '% APR' : '') + ' · ' + when + '</span></span>'
+      + '<span class="amt">' + mnFmt(mnNum(d.balance)) + '</span>'
+      + '<button class="mn-ico" title="Log a payment" data-mn="debt-pay" data-id="' + d.id + '">💸</button>'
+      + '<button class="mn-ico" title="Edit" data-mn="debt-edit" data-id="' + d.id + '">✏️</button>'
+      + '<button class="mn-ico" title="Delete" data-mn="debt-del" data-id="' + d.id + '">✕</button>'
+      + '</div>';
+  }).join('') : '<div class="empty">No debts added.</div>';
+
+  // Bills, grouped by category, biggest first
+  const bills = mnGet('bills');
+  const paidCount = bills.filter(b => (b.paid || []).includes(mk)).length;
+  document.getElementById('mn-bill-paid').textContent = bills.length ? paidCount + ' of ' + bills.length + ' paid' : '';
+  document.getElementById('mn-bill-split').innerHTML =
+    '<div>Shared<b>' + mnFmt(t.outBoth) + '</b></div><div>DK<b>' + mnFmt(t.outDK) + '</b></div><div>CK<b>' + mnFmt(t.outCK) + '</b></div>';
+  const cats = MN_CATS.slice();
+  bills.forEach(b => { if (b.cat && !cats.includes(b.cat)) cats.push(b.cat); });
+  document.getElementById('mn-bills').innerHTML = bills.length ? cats.map(c => {
+    const list = bills.filter(b => (b.cat || 'Other') === c).sort((a, b) => mnNum(b.amount) - mnNum(a.amount));
+    if (!list.length) return '';
+    const sub = list.reduce((s, b) => s + mnNum(b.amount), 0);
+    return '<div class="mn-cat"><span>' + escHtml(c) + '</span><span>' + mnFmt(sub) + '</span></div>' + list.map(b => {
+      const paid = (b.paid || []).includes(mk);
+      const meta = [b.due ? (/^varies$/i.test(b.due) ? 'Date varies' : 'Due ' + b.due) : '', b.method || '', b.note || ''].filter(Boolean).map(escHtml).join(' · ');
+      return '<div class="mn-row' + (paid ? ' paid' : '') + '">'
+        + '<span class="mn-chk' + (paid ? ' on' : '') + '" data-mn="bill-paid" data-id="' + b.id + '">' + (paid ? '✓' : '') + '</span>'
+        + '<span class="nm">' + escHtml(b.name || '') + (meta ? '<span class="sub">' + meta + '</span>' : '') + '</span>'
+        + mnWhoChip(b.who)
+        + '<span class="amt">' + mnFmt(mnNum(b.amount)) + '</span>'
+        + '<button class="mn-ico" title="Edit" data-mn="bill-edit" data-id="' + b.id + '">✏️</button>'
+        + '<button class="mn-ico" title="Delete" data-mn="bill-del" data-id="' + b.id + '">✕</button>'
+        + '</div>';
+    }).join('');
+  }).join('') : '<div class="empty">No bills yet.</div>';
+
+  const catSel = document.getElementById('mn-b-cat');
+  if (!catSel.options.length) catSel.innerHTML = MN_CATS.map(c => '<option>' + c + '</option>').join('');
+
+  // Income
+  const income = mnGet('income').slice().sort((a, b) => mnNum(b.amount) - mnNum(a.amount));
+  document.getElementById('mn-inc-total').textContent = mnFmt(t.inAll) + '/mo';
+  document.getElementById('mn-inc-split').innerHTML = '<div>DK<b>' + mnFmt(t.inDK) + '</b></div><div>CK<b>' + mnFmt(t.inCK) + '</b></div>';
+  document.getElementById('mn-income').innerHTML = income.length ? income.map(i =>
+    '<div class="mn-row' + (i.on === false ? ' off' : '') + '">'
+    + '<span class="nm">' + escHtml(i.name || '') + (i.note ? '<span class="sub">' + escHtml(i.note) + '</span>' : '') + '</span>'
+    + mnWhoChip(i.who === 'ck' ? 'ck' : 'dk')
+    + '<span class="amt">' + mnFmt(mnNum(i.amount)) + '</span>'
+    + '<button class="mn-tog' + (i.on === false ? '' : ' on') + '" data-mn="inc-tog" data-id="' + i.id + '">' + (i.on === false ? 'Off' : 'On') + '</button>'
+    + '<button class="mn-ico" title="Edit" data-mn="inc-edit" data-id="' + i.id + '">✏️</button>'
+    + '<button class="mn-ico" title="Delete" data-mn="inc-del" data-id="' + i.id + '">✕</button>'
+    + '</div>'
+  ).join('') : '<div class="empty">No income yet.</div>';
+}
+
+function mnVal(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
+function mnClear(ids) { ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); }
+function mnAskNum(label, cur) {
+  const v = prompt(label, String(cur == null ? '' : cur));
+  if (v == null) return null;
+  const n = parseFloat(v);
+  if (isNaN(n)) { alert('Please enter a number.'); return null; }
+  return n;
+}
+
+async function mnAction(act, id) {
+  if (act === 'add-goal') {
+    const name = mnVal('mn-g-name'), target = mnNum(mnVal('mn-g-target'));
+    if (!name || !target) { alert('Add a goal name and a target amount.'); return; }
+    const list = mnGet('goals');
+    list.push({ id: newId('g'), name, target, saved: mnNum(mnVal('mn-g-saved')), by: mnVal('mn-g-by'), kind: mnVal('mn-g-kind') || 'save' });
+    mnClear(['mn-g-name', 'mn-g-target', 'mn-g-saved', 'mn-g-by']);
+    return mnSet('goals', list);
+  }
+  if (act === 'add-debt') {
+    const name = mnVal('mn-d-name');
+    if (!name) { alert('Add a name for the card or loan.'); return; }
+    const list = mnGet('debts');
+    list.push({ id: newId('d'), name, balance: mnNum(mnVal('mn-d-bal')), payment: mnNum(mnVal('mn-d-pay')), apr: mnNum(mnVal('mn-d-apr')) });
+    mnClear(['mn-d-name', 'mn-d-bal', 'mn-d-pay', 'mn-d-apr']);
+    return mnSet('debts', list);
+  }
+  if (act === 'add-bill') {
+    const name = mnVal('mn-b-name'), amount = mnNum(mnVal('mn-b-amt'));
+    if (!name || !amount) { alert('Add a bill name and amount.'); return; }
+    const list = mnGet('bills');
+    list.push({ id: newId('b'), name, amount, cat: mnVal('mn-b-cat') || 'Other', who: mnVal('mn-b-who') || 'both', due: mnVal('mn-b-due'), method: mnVal('mn-b-method'), paid: [] });
+    mnClear(['mn-b-name', 'mn-b-amt', 'mn-b-due', 'mn-b-method']);
+    return mnSet('bills', list);
+  }
+  if (act === 'add-income') {
+    const name = mnVal('mn-i-name'), amount = mnNum(mnVal('mn-i-amt'));
+    if (!name || !amount) { alert('Add a source and a monthly amount.'); return; }
+    const list = mnGet('income');
+    list.push({ id: newId('i'), name, amount, who: mnVal('mn-i-who') || 'dk', on: true });
+    mnClear(['mn-i-name', 'mn-i-amt']);
+    return mnSet('income', list);
+  }
+
+  const kindOf = { goal: 'goals', debt: 'debts', bill: 'bills', inc: 'income' };
+  const pre = act.split('-')[0];
+  const kind = kindOf[pre];
+  if (!kind) {
+    if (act === 'import') return mnImport();
+    if (act === 'export') return mnExport();
+    return;
+  }
+  const list = mnGet(kind);
+  const it = list.find(x => x.id === id);
+  if (!it) return;
+
+  if (act.endsWith('-del')) {
+    if (!confirm('Delete "' + (it.name || 'this item') + '"?')) return;
+    return mnSet(kind, list.filter(x => x.id !== id));
+  }
+  if (act === 'goal-add') {
+    const n = mnAskNum('How much did you add? (use a minus number to take some out)', '');
+    if (n == null) return;
+    it.saved = Math.round((mnNum(it.saved) + n) * 100) / 100;
+    return mnSet(kind, list);
+  }
+  if (act === 'goal-edit') {
+    const name = prompt('Goal name:', it.name || ''); if (name == null) return;
+    const target = mnAskNum('Target amount:', it.target); if (target == null) return;
+    const saved = mnAskNum('Saved or paid so far:', it.saved); if (saved == null) return;
+    const by = prompt('Reach it by (YYYY-MM):', it.by || ''); if (by == null) return;
+    Object.assign(it, { name: name.trim() || it.name, target, saved, by: by.trim() });
+    return mnSet(kind, list);
+  }
+  if (act === 'debt-pay') {
+    const n = mnAskNum('Payment amount:', it.payment); if (n == null) return;
+    it.balance = Math.max(0, Math.round((mnNum(it.balance) - n) * 100) / 100);
+    return mnSet(kind, list);
+  }
+  if (act === 'debt-edit') {
+    const name = prompt('Name:', it.name || ''); if (name == null) return;
+    const bal = mnAskNum('Current balance:', it.balance); if (bal == null) return;
+    const pay = mnAskNum('Monthly payment:', it.payment); if (pay == null) return;
+    const apr = mnAskNum('APR % (0 if unknown):', it.apr || 0); if (apr == null) return;
+    Object.assign(it, { name: name.trim() || it.name, balance: bal, payment: pay, apr });
+    return mnSet(kind, list);
+  }
+  if (act === 'bill-paid') {
+    const mk = mnMonthKey();
+    it.paid = (it.paid || []).filter(m => m >= mnMonthKey(new Date(new Date().getFullYear() - 1, new Date().getMonth(), 1)));
+    if (it.paid.includes(mk)) it.paid = it.paid.filter(m => m !== mk); else it.paid.push(mk);
+    haptic(10);
+    return mnSet(kind, list);
+  }
+  if (act === 'bill-edit') {
+    const name = prompt('Bill name:', it.name || ''); if (name == null) return;
+    const amt = mnAskNum('Monthly amount:', it.amount); if (amt == null) return;
+    const cat = prompt('Category (' + MN_CATS.join(', ') + '):', it.cat || 'Other'); if (cat == null) return;
+    const who = prompt('Who: DK, CK, or both', MN_WHO[it.who] ? (it.who === 'both' ? 'both' : MN_WHO[it.who]) : 'both'); if (who == null) return;
+    const due = prompt('Due date (e.g., 7th):', it.due || ''); if (due == null) return;
+    const w = who.trim().toLowerCase();
+    Object.assign(it, { name: name.trim() || it.name, amount: amt, cat: cat.trim() || 'Other', who: w === 'dk' ? 'dk' : w === 'ck' ? 'ck' : 'both', due: due.trim() });
+    return mnSet(kind, list);
+  }
+  if (act === 'inc-tog') { it.on = it.on === false; return mnSet(kind, list); }
+  if (act === 'inc-edit') {
+    const name = prompt('Source:', it.name || ''); if (name == null) return;
+    const amt = mnAskNum('Per month:', it.amount); if (amt == null) return;
+    const who = prompt('Who: DK or CK', it.who === 'ck' ? 'CK' : 'DK'); if (who == null) return;
+    Object.assign(it, { name: name.trim() || it.name, amount: amt, who: who.trim().toLowerCase() === 'ck' ? 'ck' : 'dk' });
+    return mnSet(kind, list);
+  }
+}
+
+async function mnImport() {
+  const raw = document.getElementById('mn-json').value.trim();
+  if (!raw) { alert('Paste a backup into the box first.'); return; }
+  let d;
+  try { d = JSON.parse(raw); } catch (e) { alert('That backup is not valid. Check that you pasted all of it.'); return; }
+  const kinds = ['bills', 'income', 'goals', 'debts'].filter(k => Array.isArray(d[k]));
+  if (!kinds.length) { alert('No bills, income, goals or debts found in that backup.'); return; }
+  if (!confirm('Replace ' + kinds.join(', ') + ' with this backup?')) return;
+  for (const k of kinds) {
+    const list = d[k].map(x => Object.assign({}, x, { id: x.id || newId(k[0]) }));
+    setG('money', null, k, null, list);
+    await persistKey(mnKey(k));
+  }
+  document.getElementById('mn-json').value = '';
+  render();
+  alert('Imported ' + kinds.join(', ') + '.');
+}
+function mnExport() {
+  const out = JSON.stringify({ bills: mnGet('bills'), income: mnGet('income'), goals: mnGet('goals'), debts: mnGet('debts') });
+  const ta = document.getElementById('mn-json');
+  ta.value = out;
+  ta.select();
+  try { navigator.clipboard.writeText(out); alert('Backup copied.'); } catch (e) { alert('Backup is in the box. Copy it from there.'); }
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-mn]');
+  if (!el || !el.closest('#view-money')) return;
+  e.preventDefault();
+  mnAction(el.dataset.mn, el.dataset.id);
+});
+
 function render() {
   // Hide cal/scoreboard/mini on wedding, today, meals, and home tabs (those are not point-based)
-  const hideShared = curView === 'wedding' || curView === 'today' || curView === 'meals' || curView === 'home';
+  const hideShared = curView === 'wedding' || curView === 'today' || curView === 'meals' || curView === 'home' || curView === 'money';
   document.getElementById('cal-wrap').style.display    = hideShared ? 'none' : '';
   document.getElementById('scores-wrap').style.display = hideShared ? 'none' : '';
   document.getElementById('mini-wrap').style.display   = hideShared ? 'none' : '';
@@ -2398,6 +2870,7 @@ function render() {
   if (curView === 'wedding')    renderWedding();
   if (curView === 'meals')      renderMeals();
   if (curView === 'home')       renderHome();
+  if (curView === 'money')      renderMoney();
 }
 
 function renderCal() {
